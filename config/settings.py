@@ -86,10 +86,10 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'mydata_b7kf',
-        'USER': 'myprojectuser',
-        'PASSWORD': '5XXwe7agBS8kMzhA2J9LayHbsee5mFVj',
-        'HOST': 'dpg-d8ucclr7uimc73e1fu9g-a.oregon-postgres.render.com',
+        'NAME': 'postgres',
+        'USER': 'postgres.oajkbvopsftilnmqgjut',
+        'PASSWORD': 'myprojectdb12345',
+        'HOST': 'aws-1-ap-south-1.pooler.supabase.com',
         'PORT': '5432',
     }
 }
