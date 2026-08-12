@@ -4,9 +4,10 @@ from django.contrib import admin
 
 
 from django.contrib import admin
-from .models import customer, Worker, Saree
+from .models import customer, Workers,assigned_Work
 
 admin.site.register(customer)
-admin.site.register(Worker)
-admin.site.register(Saree)
+admin.site.register(Workers)
+admin.site.register(assigned_Work)
+
 

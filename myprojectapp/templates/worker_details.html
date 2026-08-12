@@ -1,0 +1,1002 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Worker Details</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet"
+          href="{% static 'css/worker_details.css' %}">
+
+</head>
+
+<body>
+
+<div class="container-fluid py-4">
+
+<!-- ================================================= -->
+<!-- PAGE HEADER -->
+<!-- ================================================= -->
+
+<div class="top-header">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap">
+
+        <!-- Back Button -->
+        <a href="{% url 'workers' %}" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Workers
+        </a>
+
+        <!-- Page Title -->
+        <div class="page-title-box">
+
+            <div class="title-icon">
+                <i class="fa-solid fa-user-tie"></i>
+            </div>
+
+            <div>
+
+                <h2 class="page-title">
+                    Worker Details
+                </h2>
+
+                <p class="page-subtitle">
+                    Complete worker profile &amp; assigned order information
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- ================================================= -->
+<!-- WORKER HEADER -->
+<!-- ================================================= -->
+
+<div class="detail-card">
+
+<div class="row align-items-center">
+
+<div class="col-lg-2 text-center">
+
+{% if worker.photo %}
+
+<img src="{{ worker.photo.url }}"
+     class="worker-photo">
+
+{% else %}
+
+<img src="{% static 'images/default_worker.png' %}"
+     class="worker-photo">
+
+{% endif %}
+
+</div>
+
+<div class="col-lg-7">
+
+<h2 class="worker-name">
+
+{{ worker.name }}
+
+</h2>
+
+<div class="mt-2">
+
+<span class="worker-id">
+
+{{ worker.personal_id }}
+
+</span>
+
+<span class="worker-type">
+
+{{ worker.work_type }}
+
+</span>
+
+</div>
+
+</div>
+
+<div class="col-lg-3 text-end">
+
+{% if worker.status == "Available" %}
+
+<span class="status available">
+
+Available
+
+</span>
+
+{% elif worker.status == "Busy" %}
+
+<span class="status busy">
+
+Busy
+
+</span>
+
+{% else %}
+
+<span class="status leave">
+
+On Leave
+
+</span>
+
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ================================================= -->
+<!-- PERSONAL INFORMATION -->
+<!-- ================================================= -->
+
+<div class="detail-card">
+
+<div class="section-title">
+
+<i class="fa-solid fa-user"></i>
+
+Personal Information
+
+</div>
+
+<div class="row">
+
+<div class="col-md-6 mb-4">
+
+<label>Name</label>
+
+<p>{{ worker.name }}</p>
+
+</div>
+
+<div class="col-md-6 mb-4">
+
+<label>Personal ID</label>
+
+<p>{{ worker.personal_id }}</p>
+
+</div>
+
+<div class="col-md-6 mb-4">
+
+<label>Phone</label>
+
+<p>{{ worker.phone }}</p>
+
+</div>
+
+<div class="col-md-6 mb-4">
+
+<label>Address</label>
+
+<p>{{ worker.address }}</p>
+
+</div>
+
+<div class="col-md-6 mb-4">
+
+<label>Experience</label>
+
+<p>{{ worker.experience }} Years</p>
+
+</div>
+
+<div class="col-md-6 mb-4">
+
+<label>Salary</label>
+
+<p>₹ {{ worker.salary }}</p>
+
+</div>
+
+<div class="col-md-6 mb-4">
+
+<label>Joining Date</label>
+
+<p>{{ worker.joining_date }}</p>
+
+</div>
+
+<div class="col-md-6 mb-4">
+
+<label>Assigned By</label>
+
+<p>{{ worker.assigned_by }}</p>
+
+</div>
+
+<div class="col-12">
+
+<label>Remarks</label>
+
+<p>{{ worker.remarks }}</p>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ================================================= -->
+<!-- WORKER STATISTICS -->
+<!-- ================================================= -->
+
+<div class="row mt-4">
+
+    <!-- Total Orders -->
+    <div class="col-lg-3 col-md-6 mb-4">
+
+        <div class="stat-card"
+             style="background:#fff;
+                    border-radius:18px;
+                    padding:28px 20px;
+                    text-align:center;
+                    box-shadow:0 10px 30px rgba(0,0,0,.08);
+                    border-top:5px solid #6c3bd1;
+                    border:1px solid #ececec;
+                    height:100%;">
+
+            <div style="width:70px;
+                        height:70px;
+                        background:#efe7ff;
+                        color:#6c3bd1;
+                        border-radius:50%;
+                        display:flex;
+                        justify-content:center;
+                        align-items:center;
+                        margin:0 auto 18px;
+                        font-size:28px;">
+
+                <i class="fa-solid fa-briefcase"></i>
+
+            </div>
+
+            <h3 style="font-size:40px;
+                       font-weight:700;
+                       color:#222;">
+
+                {{ total_orders }}
+
+            </h3>
+
+            <p style="font-size:17px;
+                      color:#6c757d;
+                      font-weight:600;">
+
+                Total Orders Assigned
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Active Orders -->
+    <div class="col-lg-3 col-md-6 mb-4">
+
+        <div class="stat-card"
+             style="background:#fff;
+                    border-radius:18px;
+                    padding:28px 20px;
+                    text-align:center;
+                    box-shadow:0 10px 30px rgba(0,0,0,.08);
+                    border-top:5px solid #2563eb;
+                    border:1px solid #ececec;
+                    height:100%;">
+
+            <div style="width:70px;
+                        height:70px;
+                        background:#e7f0ff;
+                        color:#2563eb;
+                        border-radius:50%;
+                        display:flex;
+                        justify-content:center;
+                        align-items:center;
+                        margin:0 auto 18px;
+                        font-size:28px;">
+
+                <i class="fa-solid fa-spinner"></i>
+
+            </div>
+
+            <h3 style="font-size:40px;
+                       font-weight:700;
+                       color:#222;">
+
+                {{ active_orders }}
+
+            </h3>
+
+            <p style="font-size:17px;
+                      color:#6c757d;
+                      font-weight:600;">
+
+                Active Orders
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Completed Orders -->
+    <div class="col-lg-3 col-md-6 mb-4">
+
+        <div class="stat-card"
+             style="background:#fff;
+                    border-radius:18px;
+                    padding:28px 20px;
+                    text-align:center;
+                    box-shadow:0 10px 30px rgba(0,0,0,.08);
+                    border-top:5px solid #16a34a;
+                    border:1px solid #ececec;
+                    height:100%;">
+
+            <div style="width:70px;
+                        height:70px;
+                        background:#eaf8ef;
+                        color:#16a34a;
+                        border-radius:50%;
+                        display:flex;
+                        justify-content:center;
+                        align-items:center;
+                        margin:0 auto 18px;
+                        font-size:28px;">
+
+                <i class="fa-solid fa-check-circle"></i>
+
+            </div>
+
+            <h3 style="font-size:40px;
+                       font-weight:700;
+                       color:#222;">
+
+                {{ completed_orders }}
+
+            </h3>
+
+            <p style="font-size:17px;
+                      color:#6c757d;
+                      font-weight:600;">
+
+                Completed Orders
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Pending Orders -->
+    <div class="col-lg-3 col-md-6 mb-4">
+
+        <div class="stat-card"
+             style="background:#fff;
+                    border-radius:18px;
+                    padding:28px 20px;
+                    text-align:center;
+                    box-shadow:0 10px 30px rgba(0,0,0,.08);
+                    border-top:5px solid #ea580c;
+                    border:1px solid #ececec;
+                    height:100%;">
+
+            <div style="width:70px;
+                        height:70px;
+                        background:#fff1e8;
+                        color:#ea580c;
+                        border-radius:50%;
+                        display:flex;
+                        justify-content:center;
+                        align-items:center;
+                        margin:0 auto 18px;
+                        font-size:28px;">
+
+                <i class="fa-solid fa-hourglass-half"></i>
+
+            </div>
+
+            <h3 style="font-size:40px;
+                       font-weight:700;
+                       color:#222;">
+
+                {{ pending_orders }}
+
+            </h3>
+
+            <p style="font-size:17px;
+                      color:#6c757d;
+                      font-weight:600;">
+
+                Pending Orders
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================================================= -->
+<!-- CURRENT ASSIGNED ORDERS -->
+<!-- ================================================= -->
+
+<div class="detail-card">
+
+    <div class="section-title">
+
+        <i class="fa-solid fa-list-check"></i>
+
+        Assigned Orders
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle table-hover">
+
+            <thead>
+
+                <tr>
+
+                    <th>Order ID</th>
+
+                    <th>Customer</th>
+
+                    <th>Product</th>
+
+                    <th>Fabric</th>
+
+                    <th>Delivery Date</th>
+
+                    <th>Current Status</th>
+
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for work in assigned_orders %}
+
+                <tr>
+
+                    <td>
+
+                        <strong>
+
+                           {{ work.customer.order_id }}
+                        </strong>
+
+                    </td>
+
+                    <td>
+
+                       {{ work.customer.customer_name }}
+
+                    </td>
+
+                    <td>
+
+                        {{ work.customer.product_code }}
+
+                    </td>
+
+                    <td>
+
+                        {{ work.customer.fabric_type }}
+
+                    </td>
+
+                    <td>
+
+                        {{ work.customer.promised_delivery_date }}
+
+                    </td>
+
+                    <td>
+
+                        <span class="badge bg-primary">
+
+                            {{ work.work_status }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <a href="/order_details/{{ work.customer.order_id }}/"
+                           class="btn btn-sm btn-outline-primary">
+
+                            <i class="fa-solid fa-eye"></i>
+
+                            View
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="7" class="text-center text-muted py-4">
+
+                        <i class="fa-solid fa-folder-open fa-2x mb-3"></i>
+
+                        <br>
+
+                        No orders assigned to this worker.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- ================================================= -->
+<!-- WORKER PERFORMANCE -->
+<!-- ================================================= -->
+
+<div class="row mt-4">
+
+    <!-- Performance Summary -->
+
+    <div class="col-lg-4 mb-4">
+
+        <div class="detail-card h-100">
+
+            <div class="section-title">
+
+                <i class="fa-solid fa-chart-line"></i>
+
+                Performance Summary
+
+            </div>
+
+            <div class="performance-box">
+
+               <div class="performance-item">
+
+    <span>Completion Rate</span>
+
+    <strong>75%</strong>
+
+</div>
+
+<div class="progress mb-4">
+
+    <div class="progress-bar bg-success"
+         role="progressbar"
+         style="width: 75%;"
+         aria-valuenow="75"
+         aria-valuemin="0"
+         aria-valuemax="100">
+    </div>
+
+</div>
+
+                <div class="performance-item">
+
+                    <span>Average Delivery</span>
+
+                    <strong>{{ average_days }} Days</strong>
+
+                </div>
+
+                <div class="performance-item">
+
+                    <span>Current Workload</span>
+
+                    <strong>{{ active_orders }}/5</strong>
+
+                </div>
+
+                <div class="performance-item">
+
+                    <span>Rating</span>
+
+                    <strong class="text-warning">
+
+                        ★★★★★
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Recent Activity -->
+
+    <div class="col-lg-8 mb-4">
+
+        <div class="detail-card h-100">
+
+            <div class="section-title">
+
+                <i class="fa-solid fa-clock-rotate-left"></i>
+
+                Recent Activity
+
+            </div>
+
+            <div class="timeline">
+
+                {% for activity in activities %}
+
+                <div class="timeline-item">
+
+                    <div class="timeline-icon">
+
+                        <i class="fa-solid fa-check"></i>
+
+                    </div>
+
+                    <div class="timeline-content">
+
+                        <h6>
+
+                            {{ activity.work_status }}
+
+                        </h6>
+
+                        <p>
+
+                            Order :
+                            <strong>
+
+                                {{ activity.preorder.order_id }}
+
+                            </strong>
+
+                        </p>
+
+                        <small>
+
+                            {{ activity.updated_at }}
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+                {% empty %}
+
+                <div class="text-center py-5 text-muted">
+
+                    No Recent Activity
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================================================= -->
+<!-- ORDER HISTORY -->
+<!-- ================================================= -->
+
+<div class="detail-card">
+
+    <div class="section-title">
+
+        <i class="fa-solid fa-folder-open"></i>
+
+        Completed Orders History
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+
+                <tr>
+
+                    <th>Order ID</th>
+
+                    <th>Customer</th>
+
+                    <th>Product</th>
+
+                    <th>Completed Date</th>
+
+                    <th>Status</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for order in completed_history %}
+
+                <tr>
+
+                    <td>
+
+                        {{ order.preorder.order_id }}
+
+                    </td>
+
+                    <td>
+
+                        {{ order.preorder.customer_name }}
+
+                    </td>
+
+                    <td>
+
+                        {{ order.preorder.product_code }}
+
+                    </td>
+
+                    <td>
+
+                        {{ order.updated_at|date:"d M Y" }}
+
+                    </td>
+
+                    <td>
+
+                        <span class="badge bg-success">
+
+                            Completed
+
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="5"
+                        class="text-center text-muted py-4">
+
+                        No Completed Orders
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+<!-- ================================================= -->
+<!-- CONTACT & ACTIONS -->
+<!-- ================================================= -->
+
+<div class="row mt-4">
+
+    <!-- Contact Information -->
+
+    <div class="col-lg-6 mb-4">
+
+        <div class="detail-card h-100">
+
+            <div class="section-title">
+
+                <i class="fa-solid fa-address-book"></i>
+
+                Contact Information
+
+            </div>
+
+            <div class="contact-details">
+
+                <div class="contact-item">
+
+                    <i class="fa-solid fa-phone"></i>
+
+                    <div>
+
+                        <label>Phone Number</label>
+
+                        <p>{{ worker.phone }}</p>
+
+                    </div>
+
+                </div>
+
+                <div class="contact-item">
+
+                    <i class="fa-solid fa-location-dot"></i>
+
+                    <div>
+
+                        <label>Address</label>
+
+                        <p>{{ worker.address }}</p>
+
+                    </div>
+
+                </div>
+
+                <div class="contact-item">
+
+                    <i class="fa-solid fa-calendar-days"></i>
+
+                    <div>
+
+                        <label>Joining Date</label>
+
+                        <p>{{ worker.joining_date }}</p>
+
+                    </div>
+
+                </div>
+
+                <div class="contact-item">
+
+                    <i class="fa-solid fa-user-shield"></i>
+
+                    <div>
+
+                        <label>Assigned By</label>
+
+                        <p>{{ worker.assigned_by }}</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Worker Remarks -->
+
+    <div class="col-lg-6 mb-4">
+
+        <div class="detail-card h-100">
+
+            <div class="section-title">
+
+                <i class="fa-solid fa-note-sticky"></i>
+
+                Worker Remarks
+
+            </div>
+
+            {% if worker.remarks %}
+
+                <div class="remarks-box">
+
+                    {{ worker.remarks }}
+
+                </div>
+
+            {% else %}
+
+                <div class="text-center text-muted py-5">
+
+                    <i class="fa-solid fa-file-circle-xmark fa-3x mb-3"></i>
+
+                    <p>No remarks available.</p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================================================= -->
+<!-- ACTION BUTTONS -->
+<!-- ================================================= -->
+
+<div class="detail-card">
+
+    <div class="text-center">
+
+        <a href="/assign_order/{{ worker.id }}/"
+           class="btn btn-primary action-btn">
+
+            <i class="fa-solid fa-briefcase"></i>
+
+            Assign New Order
+
+        </a>
+
+        <a href="/editworker/{{ worker.id }}/"
+           class="btn btn-warning action-btn">
+
+            <i class="fa-solid fa-pen"></i>
+
+            Edit Worker
+
+        </a>
+
+        <a href="/delete_worker/{{ worker.id }}/"
+           class="btn btn-danger action-btn"
+           onclick="return confirm('Delete this worker?')">
+
+            <i class="fa-solid fa-trash"></i>
+
+            Delete Worker
+
+        </a>
+
+        <a href="{% url 'workers' %}"
+           class="btn btn-secondary action-btn">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Back to Workers
+
+        </a>
+
+    </div>
+
+</div>
+
+</div>
+
+<script src="{% static 'js/worker_details.js' %}"></script>
+
+</body>
+
+</html>

@@ -16,27 +16,19 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-
-urlpatterns = [
-    path('admin/', admin.site.urls),
-]
-
-
-from django.contrib import admin
-from django.urls import path
-from myprojectapp.views import home
-
-urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('', home),
-]
-
-from django.urls import path
 from myprojectapp.views import get_data
+from myprojectapp.views import home
+from django.conf import settings
+from django.conf.urls.static import static
 
-urlpatterns = [
-    path('api/data/', get_data),
-]
+#urlpatterns = [
+    #path('admin/', admin.site.urls),
+   # path('', home),
+    #path('api/data/', get_data),
+
+#]
+
+
 
 from django.contrib import admin
 from django.urls import path
@@ -46,30 +38,29 @@ urlpatterns = [
      path('admin/', admin.site.urls),
 
     # Open index.html first
-    path('', views.index, name='index'),
+    #path('', views.index, name='index'),
+     path('', views.admin_dashboard, name='admin_dashboard'),
 
     # Home page
     path('home/', views.home, name='home'),
     path('index/', views.index, name='index'),
-    path('preorder/', views.preorder),
-    path('preorderaction/', views.preorderaction),
-    path('preorders/', views.preorders),
+    path('preorder/', views.preorder,name='preorder'),
+    path('preorderaction/', views.preorderaction,name='preorderaction'),
+    path('preorders/', views.preorders, name='preorders'),
 
-    path('admin_dashboard/', views.admin_dashboard),
-    path('worker/',views.worker),
-    path('assign_worker/', views.assign_woker),
-    path('assign_workeraction/', views.assign_workeraction),
-     path('workers/', views.worker),
-      path(
-        'workers/<int:id>/',
-        views.workers
-    ),
-    path('assign_order/',views.assign_order),
-    path('assign_order/<int:customer_id>/<int:worker_id>/',views.assign_order,name='assign_order'),
+    path('admin_dashboard/', views.admin_dashboard, name='admin_dashboard'),
+    path('worker/',views.worker,name='worker'),
+     path('worker_details/<int:worker_id>/',views.worker_details,name='worker_details'),
+    path('assign_worker/', views.assign_woker,name='assign_worker'),
+    path('assign_workeraction/', views.assign_workeraction,name='assign_workeraction'),
+    path('workers/', views.workers,name='workers'),
+    #path('workerss/<int:id>/', views.workerss),
+    #path('assign_order/',views.assign_order,name='assign_order'),
+    #path('assign_order/<int:customer_id>/<int:worker_id>/',views.assign_order,name='assign_order'),
     #path('selectwoker/',views.assign),
-    #path('selectworker/<int:id>/',views.assign),
+    path('selectworkeraction/',views.selectworkeraction,name='selectworkeraction'),
     #path('selectwoker/<int:id>/', views.select_worker),
-    path('selectwoker/<int:id>/', views.selectwoker, name='selectwoker'),
+    path('selectworker/<int:customer_id>/', views.selectworker, name='selectworker'),
     path('home/',views.loginaction),
     path('worker_dashboard/',views.worker_dashboard),
     path('loginaction/',views.loginaction,name='loginaction'),
@@ -86,5 +77,14 @@ urlpatterns = [
     path('editworker/<int:id>/', views.editworker, name='editworker'),
     path('update_worker/<int:id>/', views.update_worker,name='update_worker'),
     path('delete_worker/<int:id>/', views.delete_worker,name='delete_worker'),
-
+    path('order_details/<str:order_id>/',views.order_details,name='order_details'),
+    path('update_order/<int:id>/', views.update_order,name='update_order'),
+    path('edit_order/<int:id>/', views.edit_order, name='edit_order'),
+    path('delete_order/<int:id>/', views.delete_order,name='delete_order'),
+    path('assign_fabric/',views.assign_fabric,name='assign_fabric'),
 ]
+if settings.DEBUG:
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT
+    )

@@ -1,0 +1,361 @@
+/* ==========================================
+   GOOGLE FONT
+========================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+/* ==========================================
+   GLOBAL
+========================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#f5f7fb;
+    color:#2d3436;
+}
+
+/* ==========================================
+   PAGE HEADER
+========================================== */
+
+.page-header{
+    background:linear-gradient(135deg,#6C2BD9,#4E1EB3);
+    color:#fff;
+    border-radius:18px;
+    padding:22px 28px;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+.page-header h3{
+    margin:0;
+    font-size:28px;
+    font-weight:700;
+}
+
+.page-header p{
+    margin-top:5px;
+    margin-bottom:0;
+    opacity:.9;
+    font-size:15px;
+}
+
+.page-header .btn{
+    border-radius:12px;
+    padding:10px 20px;
+    font-weight:600;
+}
+
+/* ==========================================
+   FORM CARD
+========================================== */
+
+.form-card{
+    background:#fff;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+/* ==========================================
+   SECTION TITLE
+========================================== */
+
+.section-title{
+    font-size:20px;
+    font-weight:600;
+    color:#6C2BD9;
+    margin-bottom:25px;
+}
+
+/* ==========================================
+   LABEL
+========================================== */
+
+label{
+    font-size:14px;
+    font-weight:600;
+    margin-bottom:8px;
+    display:block;
+}
+
+label span{
+    color:red;
+}
+
+/* ==========================================
+   INPUTS
+========================================== */
+
+.form-control,
+.form-select{
+
+    height:48px;
+    border-radius:12px;
+    border:1px solid #d8dbe5;
+    box-shadow:none;
+    transition:.3s;
+}
+
+textarea.form-control{
+
+    height:auto;
+    resize:none;
+
+}
+
+.form-control:focus,
+.form-select:focus{
+
+    border-color:#6C2BD9;
+    box-shadow:0 0 0 .2rem rgba(108,43,217,.15);
+
+}
+
+/* ==========================================
+   FILE INPUT
+========================================== */
+
+input[type=file]{
+
+    padding:10px;
+
+}
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.btn-save{
+
+    background:#6C2BD9;
+    color:#fff;
+    border:none;
+    padding:12px 25px;
+    border-radius:12px;
+    font-weight:600;
+    transition:.3s;
+
+}
+
+.btn-save:hover{
+
+    background:#5722b6;
+    color:#fff;
+    transform:translateY(-2px);
+
+}
+
+.btn-reset{
+
+    margin-left:10px;
+    background:#f2f2f2;
+    color:#555;
+    border:none;
+    padding:12px 25px;
+    border-radius:12px;
+    font-weight:600;
+    transition:.3s;
+
+}
+
+.btn-reset:hover{
+
+    background:#ddd;
+
+}
+
+/* ==========================================
+   RIGHT CARDS
+========================================== */
+
+.info-card{
+
+    background:#fff;
+    border-radius:18px;
+    padding:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+}
+
+.info-card h6{
+
+    font-size:16px;
+    font-weight:600;
+    margin-bottom:18px;
+    color:#444;
+
+}
+
+.info-card p{
+
+    font-size:14px;
+    color:#666;
+    line-height:1.7;
+
+}
+
+/* ==========================================
+   STATUS BADGE
+========================================== */
+
+.status-badge{
+
+    display:block;
+    text-align:center;
+    background:#efe8ff;
+    color:#6C2BD9;
+    padding:12px;
+    border-radius:12px;
+    font-weight:600;
+    font-size:14px;
+
+}
+
+/* ==========================================
+   NEXT BUTTON
+========================================== */
+
+.btn-next{
+
+    background:#f1f1f1;
+    border:none;
+    color:#555;
+    border-radius:12px;
+    padding:12px;
+    font-weight:600;
+
+}
+
+.btn-next:hover{
+
+    background:#6C2BD9;
+    color:#fff;
+
+}
+
+/* ==========================================
+   CARD ANIMATION
+========================================== */
+
+.form-card,
+.info-card{
+
+    animation:fadeUp .6s ease;
+
+}
+
+@keyframes fadeUp{
+
+    from{
+
+        opacity:0;
+        transform:translateY(30px);
+
+    }
+
+    to{
+
+        opacity:1;
+        transform:translateY(0);
+
+    }
+
+}
+
+/* ==========================================
+   HOVER EFFECT
+========================================== */
+
+.form-card:hover,
+.info-card:hover{
+
+    transform:translateY(-3px);
+    transition:.3s;
+    box-shadow:0 15px 35px rgba(0,0,0,.12);
+
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media(max-width:992px){
+
+    .info-card{
+
+        margin-top:20px;
+
+    }
+
+}
+
+@media(max-width:768px){
+
+    .page-header{
+
+        text-align:center;
+
+    }
+
+    .page-header .d-flex{
+
+        flex-direction:column;
+        gap:15px;
+
+    }
+
+    .form-card{
+
+        padding:20px;
+
+    }
+
+}
+
+@media(max-width:576px){
+
+    .page-header h3{
+
+        font-size:22px;
+
+    }
+
+    .btn-save,
+    .btn-reset{
+
+        width:100%;
+        margin-top:10px;
+        margin-left:0;
+
+    }
+
+}
+
+/* ==========================================
+   CUSTOM SCROLLBAR
+========================================== */
+
+::-webkit-scrollbar{
+
+    width:8px;
+
+}
+
+::-webkit-scrollbar-thumb{
+
+    background:#6C2BD9;
+    border-radius:10px;
+
+}
+
+::-webkit-scrollbar-track{
+
+    background:#ececec;
+
+}

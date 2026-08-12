@@ -2,16 +2,24 @@ from django.db import models
 
 # Create your models here.
 from django.db import models
+from django.utils import timezone
 
 
 
-class Worker(models.Model):
+from django.db import models
+
+class Workers(models.Model):
 
     WORK_CHOICES = (
-        ('cutwork/Embroidary', 'cutwork/Embroidary'),
+        ('Cutwork/Embroidery', 'Cutwork/Embroidery'),
         ('Handwork/Applique', 'Handwork/Applique'),
         ('Readymade', 'Readymade'),
-        
+    )
+
+    STATUS_CHOICES = (
+        ('Available', 'Available'),
+        ('Busy', 'Busy'),
+        ('Inactive', 'Inactive'),
     )
 
     name = models.CharField(max_length=100)
@@ -30,79 +38,191 @@ class Worker(models.Model):
     work_type = models.CharField(
         max_length=100,
         choices=WORK_CHOICES,
-        default='tailor'
+        default='Cutwork/Embroidery'
     )
 
     salary = models.CharField(max_length=100)
 
+    experience = models.PositiveIntegerField(default=0)
 
-class Saree(models.Model):
-    saree_name = models.CharField(max_length=100)
-    color = models.CharField(max_length=50)
-    design = models.TextField()
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    joining_date = models.DateField(default=timezone.now)
 
+    assigned_by = models.CharField(
+    max_length=100,
+    default="Admin"
+)
 
-
-class customer(models.Model):
-
-    PRIORITY_CHOICES = (
-        ('High', 'High'),
-        ('Medium', 'Medium'),
-        ('Low', 'Low'),
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='Available'
     )
 
-    name = models.CharField(max_length=100)
-    phone = models.CharField(max_length=20)
-    email = models.EmailField()
-    address = models.TextField()
+    photo = models.ImageField(
+        upload_to='worker_photos/',
+        blank=True,
+        null=True
+    )
 
-    saree = models.CharField(max_length=100)
-    color = models.CharField(max_length=50)
-
-    quantity = models.IntegerField()
-
-    delivery_date = models.DateField()
-
-    priority = models.CharField(
-        max_length=10,
-        choices=PRIORITY_CHOICES,
-        default='Medium'
+    remarks = models.TextField(
+        blank=True,
+        null=True
     )
 
     def __str__(self):
         return self.name
-    
-class Assigned_Work(models.Model):
 
-     STATUS_CHOICES = (
-        ('Pending', 'Pending'),
-        ('In Progress', 'In Progress'),
-        ('Completed', 'Completed'),
-    ) 
 
-     worker = models.ForeignKey(
-        Worker,
-        on_delete=models.CASCADE,
-        related_name='assigned_work'
+from django.db import models
+
+class customer(models.Model):
+    order_id = models.CharField(max_length=20, unique=True)
+
+    customer_name = models.CharField(max_length=100)
+    customer_phone = models.CharField(max_length=20)
+    address = models.CharField(max_length=100)
+    product_code = models.CharField(max_length=50)
+    product_description = models.TextField(default="")
+
+    fabric_type = models.CharField(max_length=100)
+    design_work_details = models.TextField()
+
+    order_received_date = models.DateField(default=timezone.now)
+    promised_delivery_date = models.DateField(default=timezone.now)
+    advance_amount = models.DecimalField(
+    max_digits=10,
+    decimal_places=2,
+    default=0
+    )
+    balance_amount = models.DecimalField(
+    max_digits=10,
+    decimal_places=2,
+    default=0
     )
 
-     preorder = models.ForeignKey(
-        'customer',
+    customer_notes = models.TextField(blank=True, null=True)
+
+    reference_image = models.ImageField(
+        upload_to='reference_images/',
+        blank=True,
+        null=True
+    )
+
+    def __str__(self):
+        return self.order_id
+
+
+class OrderStatus(models.Model):
+
+    STATUS_CHOICES = [
+        ('Prebooking Received', 'Prebooking Received'),
+        ('Fabric Sent to Worker', 'Fabric Sent to Worker'),
+        ('Worker Accepted', 'Worker Accepted'),
+        ('Work Started', 'Work Started'),
+        ('Work In Progress', 'Work In Progress'),
+        ('Work Completed by Worker', 'Work Completed by Worker'),
+        ('Received by Fabroses', 'Received by Fabroses'),
+        ('Quality Checking', 'Quality Checking'),
+        ('Alteration Required', 'Alteration Required'),
+        ('Ready for Dispatch', 'Ready for Dispatch'),
+        ('Dispatched', 'Dispatched'),
+        ('Delivered', 'Delivered'),
+        ('Cancelled', 'Cancelled'),
+    ]
+
+    id = models.AutoField(primary_key=True)
+
+    order = models.ForeignKey(
+        customer,
+        on_delete=models.CASCADE,
+        to_field='order_id',
+        db_column='order_id'
+    )
+
+    status = models.CharField(
+        max_length=40,
+        choices=STATUS_CHOICES,
+        default='Prebooking Received'
+    )
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    remarks = models.TextField(blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.order.order_id} - {self.status}"
+    
+from django.db import models
+from django.utils import timezone
+
+class assigned_Work(models.Model):
+
+    STATUS_CHOICES = (
+         ('Assigned', 'Assigned'),
+        ('Accepted by Worker', 'Accepted by Worker'),
+        ('Fabric Collected', 'Fabric Collected'),
+    ('Work Started', 'Work Started'),
+    ('In Progress', 'In Progress'),
+    ('Quality Checking', 'Quality Checking'),
+    ('Work Completed', 'Work Completed'),
+    ('Ready for Delivery', 'Ready for Delivery'),
+    ('Delivered', 'Delivered'),
+    ('Cancelled', 'Cancelled'),
+    ('On Hold', 'On Hold'),
+    ('Returned for Rework', 'Returned for Rework'),
+
+    )
+
+    customer = models.ForeignKey(
+        customer,
         on_delete=models.CASCADE
     )
 
-     worker_name = models.CharField(max_length=100)
+    worker = models.ForeignKey(
+        Workers,
+        on_delete=models.CASCADE
+    )
 
-     def save(self, *args, **kwargs):
-        self.worker_name = self.worker.name
-        super().save(*args, **kwargs)
+    assigned_date = models.DateField(default=timezone.now)
 
-     def __str__(self):
-        return self.worker_name
-     
-     work_status = models.CharField(
+    expected_completion_date = models.DateField(
+    default=timezone.now
+)
+    work_status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
-        default='Pending'
+        default='Assigned'
     )
+
+    remarks = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    completion_date = models.DateField(
+        blank=True,
+        null=True
+    )
+    priority = models.CharField(
+    max_length=20,
+    choices=(
+        ('Low','Low'),
+        ('Medium','Medium'),
+        ('High','High')
+    ),
+    default='Medium'
+   )
+
+    assigned_by = models.CharField(max_length=100)
+
+    payment_status = models.CharField(
+    max_length=20,
+    choices=(
+        ('Pending','Pending'),
+        ('Paid','Paid'),
+    ),
+    default='Pending'
+)
+
+    def __str__(self):
+        return f"{self.customer.order_id} - {self.worker.name}"
