@@ -1,195 +1,719 @@
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>My Orders</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>
+        Order Details - Fabroses Worker Portal
+    </title>
 
-    <style>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-        body{
-            background:#f4f4f4;
-            font-family:Arial, sans-serif;
-        }
-
-        .order-card{
-            background:#fff;
-            border-radius:12px;
-            box-shadow:0 0 15px rgba(0,0,0,.1);
-        }
-
-        h1{
-            color:#6f42c1;
-            font-weight:bold;
-        }
-
-        .table thead{
-            background:#6f42c1;
-            color:white;
-        }
-
-        .table thead th{
-            background:#6f42c1;
-            color:white;
-            vertical-align:middle;
-        }
-
-        .table tbody tr:hover{
-            background:#f1ebff;
-        }
-
-        .priority-high{
-            color:red;
-            font-weight:bold;
-        }
-
-        .priority-medium{
-            color:orange;
-            font-weight:bold;
-        }
-
-        .priority-low{
-            color:green;
-            font-weight:bold;
-        }
-
-        .btn-purple{
-            background:#6f42c1;
-            color:white;
-            border:none;
-        }
-
-        .btn-purple:hover{
-            background:#5a32a3;
-            color:white;
-        }
-
-    </style>
+    <!-- Custom CSS -->
+    <link rel="stylesheet"
+          href="{% static 'css/neworders.css' %}">
 
 </head>
 
+
 <body>
 
-<div class="container py-5">
 
-    <div class="order-card p-4">
+<div class="page-container">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
 
-        <!-- Back Button -->
-        <a href="javascript:history.back()" class="btn btn-secondary">
-            ← Back
+    <!-- =====================================================
+         TOP BAR
+    ====================================================== -->
+
+    <div class="top-bar">
+
+        <a href="{% url 'my_orderss' %}"
+           class="back-btn">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to My Orders
+
         </a>
 
-        <!-- Page Title -->
-        <h1 class="m-0 flex-grow-1 text-center">
-            My Orders
-        </h1>
 
-        <!-- Empty div for alignment -->
-        <div style="width:80px;"></div>
+        <div class="order-number">
+
+            ORDER #{{ work.customer.order_id }}
+
+        </div>
 
     </div>
 
-        <form method="POST" action="/neworders/">
 
-            {% csrf_token %}
 
-            <div class="table-responsive">
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
 
-                <table class="table table-hover align-middle">
+    <div class="page-header">
 
-                    <thead>
+        <div class="header-icon">
 
-                        <tr>
-                            <th>Saree Name</th>
-                            <th>Quantity</th>
-                            <th>Delivery Date</th>
-                            <th>Priority</th>
-                            <th>Action</th>
-                        </tr>
+            <i class="bi bi-file-earmark-text-fill"></i>
 
-                    </thead>
+        </div>
 
-                    <tbody>
 
-                    {% for i in data %}
+        <div>
 
-                        <tr>
+            <h1>
+                Order Details
+            </h1>
 
-                            <td>{{ i.preorder.saree }}</td>
+            <p>
+                Complete information about this assigned preorder
+            </p>
 
-                            <td>{{ i.preorder.quantity }}</td>
+        </div>
 
-                            <td>{{ i.preorder.delivery_date }}</td>
+    </div>
 
-                            <td>
 
-                                {% if i.preorder.priority == "High" %}
 
-                                    <span class="priority-high">
-                                        {{ i.preorder.priority }}
-                                    </span>
+    <!-- =====================================================
+         ORDER SUMMARY
+    ====================================================== -->
 
-                                {% elif i.preorder.priority == "Medium" %}
+    <section class="card">
 
-                                    <span class="priority-medium">
-                                        {{ i.preorder.priority }}
-                                    </span>
+        <div class="section-heading">
 
-                                {% else %}
+            <i class="bi bi-clipboard-check-fill"></i>
 
-                                    <span class="priority-low">
-                                        {{ i.preorder.priority }}
-                                    </span>
+            Order Summary
 
-                                {% endif %}
+        </div>
 
-                            </td>
 
-                            <td>
+        <div class="summary-grid">
 
-                                <a href="/accept_order/{{ i.id }}/"
-                                   class="btn btn-purple btn-sm">
-                                    Accept
-                                </a>
 
-                            </td>
+            <div class="summary-box">
 
-                        </tr>
+                <span class="label">
+                    Order ID
+                </span>
 
-                    {% empty %}
-
-                        <tr>
-
-                            <td colspan="5" class="text-center text-muted py-4">
-                                No orders available.
-                            </td>
-
-                        </tr>
-
-                    {% endfor %}
-
-                    </tbody>
-
-                </table>
+                <strong>
+                    #{{ work.customer.order_id }}
+                </strong>
 
             </div>
 
-        </form>
+
+            <div class="summary-box">
+
+                <span class="label">
+                    Product Code
+                </span>
+
+                <strong>
+                    {{ work.customer.product_code }}
+                </strong>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <span class="label">
+                    Priority
+                </span>
+
+                <strong class="priority">
+                    {{ work.priority }}
+                </strong>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <span class="label">
+                    Work Status
+                </span>
+
+                <strong class="status">
+                    {{ work.work_status }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         CUSTOMER DETAILS
+    ====================================================== -->
+
+    <section class="card">
+
+        <div class="section-heading">
+
+            <i class="bi bi-person-fill"></i>
+
+            Customer Details
+
+        </div>
+
+
+        <div class="details-grid">
+
+
+            <div class="detail-box">
+
+                <span>
+                    Customer Name
+                </span>
+
+                <strong>
+                    {{ work.customer.customer_name }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-box">
+
+                <span>
+                    Phone Number
+                </span>
+
+                <strong>
+                    {{ work.customer.customer_phone }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-box full-width">
+
+                <span>
+                    Address
+                </span>
+
+                <strong>
+                    {{ work.customer.address }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         PREORDER DETAILS
+    ====================================================== -->
+
+    <section class="card">
+
+        <div class="section-heading">
+
+            <i class="bi bi-box-seam-fill"></i>
+
+            Preorder Details
+
+        </div>
+
+
+        <div class="details-grid">
+
+
+            <div class="detail-box">
+
+                <span>
+                    Product Code
+                </span>
+
+                <strong>
+                    {{ work.customer.product_code }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-box">
+
+                <span>
+                    Fabric Type
+                </span>
+
+                <strong>
+                    {{ work.customer.fabric_type }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-box full-width">
+
+                <span>
+                    Product Description
+                </span>
+
+                <strong>
+                    {{ work.customer.product_description }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-box full-width">
+
+                <span>
+                    Design Work Details
+                </span>
+
+                <strong>
+                    {{ work.customer.design_work_details }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         FABRIC ASSIGNMENT
+    ====================================================== -->
+
+    <section class="card fabric-card">
+
+        <div class="section-heading fabric-heading">
+
+            <i class="bi bi-layers-fill"></i>
+
+            Fabric Assigned to You
+
+        </div>
+
+
+        <p class="fabric-subtitle">
+
+            Fabric and work materials assigned specifically
+            for this preorder.
+
+        </p>
+
+
+        <div class="fabric-grid">
+
+
+            <!-- FABRIC TYPE -->
+
+            <div class="fabric-box">
+
+                <div class="fabric-icon">
+
+                    <i class="bi bi-stack"></i>
+
+                </div>
+
+                <div>
+
+                    <span>
+                        Fabric Type
+                    </span>
+
+                    <strong>
+                        {{ work.customer.fabric_type }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- QUANTITY -->
+
+            <div class="fabric-box">
+
+                <div class="fabric-icon">
+
+                    <i class="bi bi-rulers"></i>
+
+                </div>
+
+                <div>
+
+                    <span>
+                        Fabric Quantity
+                    </span>
+
+                    <strong>
+
+                        {% if work.fabric_quantity %}
+
+                            {{ work.fabric_quantity }}
+
+                        {% else %}
+
+                            Not specified
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- FABRIC SENT -->
+
+            <div class="fabric-box">
+
+                <div class="fabric-icon">
+
+                    <i class="bi bi-calendar-check"></i>
+
+                </div>
+
+                <div>
+
+                    <span>
+                        Fabric Sent Date
+                    </span>
+
+                    <strong>
+
+                        {% if work.fabric_sent_date %}
+
+                            {{ work.fabric_sent_date|date:"d M Y" }}
+
+                        {% else %}
+
+                            Not sent yet
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- FABRIC DETAILS -->
+
+        <div class="fabric-description">
+
+            <span>
+                Fabric Details
+            </span>
+
+            <p>
+
+                {% if work.fabric_details %}
+
+                    {{ work.fabric_details }}
+
+                {% else %}
+
+                    No fabric details provided.
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         WORK ASSIGNMENT
+    ====================================================== -->
+
+    <section class="card">
+
+        <div class="section-heading">
+
+            <i class="bi bi-scissors"></i>
+
+            Work Assignment
+
+        </div>
+
+
+        <div class="details-grid">
+
+
+            <div class="detail-box">
+
+                <span>
+                    Work Type
+                </span>
+
+                <strong>
+                    {{ work.work_type }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-box">
+
+                <span>
+                    Assigned By
+                </span>
+
+                <strong>
+                    {{ work.assigned_by }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-box full-width">
+
+                <span>
+                    Special Instructions
+                </span>
+
+                <strong>
+
+                    {% if work.special_instructions %}
+
+                        {{ work.special_instructions }}
+
+                    {% else %}
+
+                        No special instructions.
+
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         WORK SCHEDULE
+    ====================================================== -->
+
+    <section class="card">
+
+        <div class="section-heading">
+
+            <i class="bi bi-calendar-event-fill"></i>
+
+            Work Schedule
+
+        </div>
+
+
+        <div class="timeline-grid">
+
+
+            <div class="timeline-item">
+
+                <span>
+                    Order Received
+                </span>
+
+                <strong>
+                    {{ work.customer.order_received_date|date:"d M Y" }}
+                </strong>
+
+            </div>
+
+
+            <div class="timeline-item">
+
+                <span>
+                    Assigned Date
+                </span>
+
+                <strong>
+                    {{ work.assigned_date|date:"d M Y" }}
+                </strong>
+
+            </div>
+
+
+            <div class="timeline-item">
+
+                <span>
+                    Expected Completion
+                </span>
+
+                <strong>
+                    {{ work.expected_completion_date|date:"d M Y" }}
+                </strong>
+
+            </div>
+
+
+            <div class="timeline-item">
+
+                <span>
+                    Promised Delivery
+                </span>
+
+                <strong>
+                    {{ work.customer.promised_delivery_date|date:"d M Y" }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         CUSTOMER NOTES
+    ====================================================== -->
+
+    {% if work.customer.customer_notes %}
+
+    <section class="card">
+
+        <div class="section-heading">
+
+            <i class="bi bi-chat-left-text-fill"></i>
+
+            Customer Notes
+
+        </div>
+
+
+        <div class="notes">
+
+            {{ work.customer.customer_notes }}
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+
+    <!-- =====================================================
+         CUSTOMER REFERENCE IMAGE
+    ====================================================== -->
+
+    {% if work.customer.reference_image %}
+
+    <section class="card">
+
+        <div class="section-heading">
+
+            <i class="bi bi-image-fill"></i>
+
+            Customer Reference Image
+
+        </div>
+
+
+        <div class="image-container">
+
+            <img src="{{ work.customer.reference_image.url }}"
+                 alt="Customer Reference Image"
+                 class="reference-image">
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+
+    <!-- =====================================================
+         WORK REFERENCE IMAGE
+    ====================================================== -->
+
+    {% if work.work_reference_image %}
+
+    <section class="card">
+
+        <div class="section-heading">
+
+            <i class="bi bi-image"></i>
+
+            Work Reference Image
+
+        </div>
+
+
+        <div class="image-container">
+
+            <img src="{{ work.work_reference_image.url }}"
+                 alt="Work Reference Image"
+                 class="reference-image">
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+
+    <!-- =====================================================
+         BOTTOM ACTION
+    ====================================================== -->
+
+    <div class="bottom-action">
+
+        <a href="{% url 'my_orderss' %}"
+           class="back-btn">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to My Orders
+
+        </a>
 
     </div>
 
+
 </div>
 
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Custom JavaScript -->
+<script src="{% static 'js/neworders.js' %}"></script>
 
 </body>
+
 </html>

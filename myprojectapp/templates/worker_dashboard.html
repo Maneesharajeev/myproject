@@ -1,358 +1,1344 @@
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Worker Dashboard</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Worker Dashboard | Fabroses</title>
 
-    <style>
 
-        *{
-            margin:0;
-            padding:0;
-            box-sizing:border-box;
-            font-family:Arial,sans-serif;
-        }
+    <!-- Font Awesome -->
 
-        body{
-            background:#f4f6f9;
-        }
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-        /* Header */
 
-        .header{
-            background:#6f42c1;
-            color:white;
-            border-radius:12px;
-            padding:25px;
-        }
+    <!-- Worker Dashboard CSS -->
 
-        .header h1{
-            margin:0;
-            font-size:30px;
-            font-weight:bold;
-        }
-
-        .logout-btn{
-            background:white;
-            color:#6f42c1;
-            font-weight:bold;
-        }
-
-        .logout-btn:hover{
-            background:#ece3ff;
-            color:#6f42c1;
-        }
-
-        /* Menu */
-
-        .menu-card{
-            background:white;
-            border-radius:12px;
-            padding:30px;
-            text-align:center;
-            text-decoration:none;
-            color:#333;
-            display:block;
-            height:100%;
-            box-shadow:0 0 12px rgba(0,0,0,.08);
-            transition:.3s;
-        }
-
-        .menu-card:hover{
-            background:#f3edff;
-            transform:translateY(-5px);
-            color:#333;
-        }
-
-        .menu-card h2{
-            color:#6f42c1;
-            font-size:26px;
-            margin-bottom:12px;
-        }
-
-        /* Dashboard */
-
-        .dashboard-card{
-            background:white;
-            border-radius:12px;
-            padding:25px;
-            box-shadow:0 0 12px rgba(0,0,0,.08);
-        }
-
-        .dashboard-card h2{
-            color:#6f42c1;
-            margin-bottom:20px;
-        }
-
-        .table thead th{
-            background:#6f42c1;
-            color:white;
-            vertical-align:middle;
-        }
-
-        .table tbody tr:hover{
-            background:#f1ebff;
-        }
-
-        .status{
-            padding:6px 12px;
-            border-radius:20px;
-            font-size:13px;
-            font-weight:bold;
-        }
-
-        .pending{
-            background:#fff3cd;
-            color:#856404;
-        }
-
-        .completed{
-            background:#d4edda;
-            color:#155724;
-        }
-
-        .inprogress{
-            background:#cce5ff;
-            color:#004085;
-        }
-
-        .priority-high{
-            color:red;
-            font-weight:bold;
-        }
-
-        .priority-medium{
-            color:orange;
-            font-weight:bold;
-        }
-
-        .priority-low{
-            color:green;
-            font-weight:bold;
-        }
-
-        .complete-btn{
-            background:#28a745;
-            color:white;
-            font-weight:bold;
-        }
-
-        .complete-btn:hover{
-            background:#218838;
-            color:white;
-        }
-
-        .empty-box{
-            text-align:center;
-            padding:40px;
-            color:gray;
-            font-size:18px;
-        }
-
-        @media(max-width:768px){
-
-            .header h1{
-                font-size:24px;
-                text-align:center;
-            }
-
-            .dashboard-card{
-                padding:20px;
-            }
-
-            .menu-card{
-                padding:25px;
-            }
-
-        }
-
-    </style>
+    <link
+        rel="stylesheet"
+        href="{% static 'css/worker_dashboard.css' %}">
 
 </head>
 
+
 <body>
 
-<div class="container py-4">
 
-    <!-- Header -->
+<div class="worker-layout">
 
-    <div class="header mb-4">
 
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+    <!-- =====================================================
+         TOP HEADER
+    ====================================================== -->
 
-            <h1 class="mb-3 mb-md-0">
-                Worker Dashboard
-            </h1>
+    <header class="top-header">
 
-            <a href="/index/" class="btn logout-btn">
+
+        <!-- BRAND -->
+
+        <div class="brand-section">
+
+            <div class="brand-icon">
+
+                <i class="fa-solid fa-scissors"></i>
+
+            </div>
+
+
+            <div>
+
+                <h2>FABROSES</h2>
+
+                <span>WORKER PORTAL</span>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- LOGGED WORKER -->
+
+        <div class="worker-profile">
+
+
+            <div class="profile-avatar">
+
+                {{ worker.name|slice:":2"|upper }}
+
+            </div>
+
+
+            <div class="profile-info">
+
+                <strong>
+                    {{ worker.name }}
+                </strong>
+
+
+                <span>
+
+                    {{ worker.personal_id }}
+
+                </span>
+
+            </div>
+
+
+            <a href="{% url 'home' %}"
+               class="logout-btn">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+
                 Logout
+
             </a>
 
         </div>
 
-    </div>
+    </header>
 
-    <!-- Menu -->
 
-    <div class="row g-4 mb-4">
 
-        <div class="col-12 col-md-6">
+    <!-- =====================================================
+         NAVIGATION
+    ====================================================== -->
 
-            <a href="/neworders/" class="menu-card">
+    <nav class="main-nav">
 
-                <h2>New Orders</h2>
+
+        <a href="{% url 'worker_dashboard' %}"
+           class="nav-link active">
+
+            <i class="fa-solid fa-house"></i>
+
+            Dashboard
+
+        </a>
+
+
+        <a href="{% url 'my_orderss' %}"
+           class="nav-link">
+
+            <i class="fa-solid fa-box"></i>
+
+            My Orders
+
+        </a>
+
+
+        <a href="#progress"
+           class="nav-link">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Progress
+
+        </a>
+
+
+        <a href="#completed"
+           class="nav-link">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            Completed
+
+        </a>
+
+
+        <a href="#profile"
+           class="nav-link">
+
+            <i class="fa-solid fa-user"></i>
+
+            Profile
+
+        </a>
+
+    </nav>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
+    <main class="dashboard-content">
+
+
+
+        <!-- =================================================
+             WELCOME
+        ================================================== -->
+
+        <section class="welcome-section">
+
+
+            <div>
+
+                <h1>
+
+                    Good Morning,
+                    {{ worker.name }}
+
+                    👋
+
+                </h1>
+
 
                 <p>
-                    View all newly assigned saree orders
+
+                    Here is your work summary for today.
+
                 </p>
+
+            </div>
+
+
+            <div class="today-date">
+
+                <i class="fa-regular fa-calendar"></i>
+
+                <span id="todayDate"></span>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             STATISTICS
+        ================================================== -->
+
+        <section class="statistics-grid">
+
+
+            <!-- ASSIGNED -->
+
+            <a href="{% url 'my_orderss' %}"
+               class="stat-link">
+
+                <div class="stat-card assigned">
+
+
+                    <div class="stat-icon">
+
+                        <i class="fa-solid fa-box"></i>
+
+                    </div>
+
+
+                    <div class="stat-content">
+
+                        <span class="stat-title">
+
+                            ASSIGNED
+
+                        </span>
+
+
+                        <strong>
+
+                            {{ total_orders }}
+
+                        </strong>
+
+
+                        <small>
+
+                            Orders
+
+                        </small>
+
+                    </div>
+
+                </div>
 
             </a>
 
-        </div>
 
-        <div class="col-12 col-md-6">
 
-            <a href="/completedorders/" class="menu-card">
+            <!-- PENDING -->
 
-                <h2>Completed Orders</h2>
+            <a href="{% url 'pendingw' %}"
+               class="stat-link">
 
-                <p>
-                    View completed and delivered orders
-                </p>
+                <div class="stat-card pending">
+
+
+                    <div class="stat-icon">
+
+                        <i class="fa-solid fa-clock"></i>
+
+                    </div>
+
+
+                    <div class="stat-content">
+
+                        <span class="stat-title">
+
+                            PENDING
+
+                        </span>
+
+
+                        <strong>
+
+                            {{ pending_orders }}
+
+                        </strong>
+
+
+                        <small>
+
+                            Acceptance
+
+                        </small>
+
+                    </div>
+
+                </div>
 
             </a>
 
-        </div>
 
-    </div>
 
-    <!-- Current Orders -->
+            <!-- IN PROGRESS -->
 
-    <div class="dashboard-card">
+            <a href="#progress"
+               class="stat-link">
 
-        <h2>Current Orders</h2>
+                <div class="stat-card progress-card">
 
-        {% if data %}
 
-        <div class="table-responsive">
+                    <div class="stat-icon">
 
-            <table class="table table-hover align-middle">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
 
-                <thead>
+                    </div>
 
-                    <tr>
 
-                        <th>Saree Name</th>
-                        <th>Quantity</th>
-                        <th>Delivery Date</th>
-                        <th>Priority</th>
-                        <th>Work Status</th>
-                        <th>Action</th>
+                    <div class="stat-content">
 
-                    </tr>
+                        <span class="stat-title">
 
-                </thead>
+                            IN PROGRESS
 
-                <tbody>
+                        </span>
 
-                {% for work in data %}
 
-                    <tr>
+                        <strong>
 
-                        <td>{{ work.preorder.saree }}</td>
+                            {{ in_progress_orders }}
 
-                        <td>{{ work.preorder.quantity }}</td>
+                        </strong>
 
-                        <td>{{ work.preorder.delivery_date }}</td>
 
-                        <td>
+                        <small>
 
-                            {% if work.preorder.priority == 'High' %}
+                            Working
 
-                                <span class="priority-high">
-                                    High
-                                </span>
+                        </small>
 
-                            {% elif work.preorder.priority == 'Medium' %}
+                    </div>
 
-                                <span class="priority-medium">
-                                    Medium
-                                </span>
+                </div>
 
-                            {% else %}
+            </a>
 
-                                <span class="priority-low">
-                                    Low
-                                </span>
+
+
+            <!-- COMPLETED -->
+
+            <a href="#completed"
+               class="stat-link">
+
+                <div class="stat-card completed">
+
+
+                    <div class="stat-icon">
+
+                        <i class="fa-solid fa-circle-check"></i>
+
+                    </div>
+
+
+                    <div class="stat-content">
+
+                        <span class="stat-title">
+
+                            COMPLETED
+
+                        </span>
+
+
+                        <strong>
+
+                            {{ completed_orders }}
+
+                        </strong>
+
+
+                        <small>
+
+                            Completed
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             CURRENT WORK
+        ================================================== -->
+
+        <section class="section-block">
+
+
+            <div class="section-heading">
+
+
+                <div>
+
+                    <h2>
+
+                        <i class="fa-solid fa-briefcase"></i>
+
+                        My Current Work
+
+                    </h2>
+
+
+                    <p>
+
+                        Orders currently being worked on
+
+                    </p>
+
+                </div>
+
+
+                <a href="{% url 'my_orderss' %}"
+                   class="view-all">
+
+                    View All
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 IF CURRENT WORK EXISTS
+            ================================================== -->
+
+            {% if current_work %}
+
+
+            <div class="current-work-card">
+
+
+                <!-- WORK TOP -->
+
+                <div class="work-top">
+
+
+                    <div>
+
+
+                        <div class="order-title">
+
+
+                            <span class="order-id">
+
+                                {{ current_work.customer.order_id }}
+
+                            </span>
+
+
+                            {% if current_work.priority %}
+
+                            <span class="priority {{ current_work.priority|lower }}">
+
+                                {{ current_work.priority|upper }}
+
+                            </span>
 
                             {% endif %}
 
-                        </td>
 
-                        <td>
+                        </div>
 
-                            {% if work.work_status == 'Pending' %}
 
-                                <span class="status pending">
-                                    Pending
-                                </span>
+                        <h3>
 
-                            {% elif work.work_status == 'Completed' %}
+                            {{ current_work.customer.product_code }}
 
-                                <span class="status completed">
-                                    Completed
-                                </span>
+                        </h3>
+
+
+                        <p class="customer">
+
+                            <i class="fa-solid fa-user"></i>
+
+                            {{ current_work.customer.customer_name }}
+
+                        </p>
+
+                    </div>
+
+
+
+                    <div class="work-icon">
+
+                        <i class="fa-solid fa-scissors"></i>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- WORK TYPE -->
+
+                {% if current_work.work_type %}
+
+                <div class="work-type">
+
+                    <i class="fa-solid fa-layer-group"></i>
+
+                    {{ current_work.work_type }}
+
+                </div>
+
+                {% endif %}
+
+
+
+                <!-- PROGRESS -->
+
+                <div class="progress-section">
+
+
+                    <div class="progress-header">
+
+                        <span>
+
+                            Progress
+
+                        </span>
+
+
+                        <strong>
+
+                            {{ current_work.progress|default:0 }}%
+
+                        </strong>
+
+                    </div>
+
+                         <div class="progress-bar">
+
+                                <div class="progress-fill"
+                                 style="--progress: {{ current_work.progress|default:'0' }}%;">
+                              </div>
+
+                        </div>
+
+
+
+                <!-- WORK DETAILS -->
+
+                <div class="work-details">
+
+
+                    <div>
+
+                        <span>
+
+                            Current Stage
+
+                        </span>
+
+
+                        <strong>
+
+                            {% if current_work.current_stage %}
+
+                                {{ current_work.current_stage }}
 
                             {% else %}
 
-                                <span class="status inprogress">
-                                    In Progress
-                                </span>
+                                Not Started
 
                             {% endif %}
 
-                        </td>
-                        <td>
-                             <a href="{% url 'completed_orders' work.id %}"
-                             class="btn complete-btn btn-sm">
-                                      Completed
-                              </a>
-                        </td>
+                        </strong>
 
-                    </tr>
+                    </div>
+
+
+
+                    <div>
+
+                        <span>
+
+                            Worker Due
+
+                        </span>
+
+
+                        <strong>
+
+                            {% if current_work.expected_completion_date %}
+
+                                {{ current_work.expected_completion_date|date:"d M Y" }}
+
+                            {% else %}
+
+                                Not Set
+
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- PROGRESS NOTE -->
+
+                {% if current_work.progress_note %}
+
+                <div class="progress-note">
+
+
+                    <i class="fa-solid fa-message"></i>
+
+
+                    <p>
+
+                        "{{ current_work.progress_note }}"
+
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+
+
+                <!-- ACTIONS -->
+
+                <div class="work-actions">
+
+
+                    <button
+                        type="button"
+                        class="btn-primary"
+                        onclick="openProgressModal('{{ current_work.id }}')">
+
+                        <i class="fa-solid fa-pen-to-square"></i>
+
+                        Update Progress
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="btn-danger-outline"
+                        onclick="reportIssue('{{ current_work.id }}')">
+
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+
+                        Report Issue
+
+                    </button>
+
+                </div>
+
+
+            </div>
+
+
+            {% else %}
+
+
+            <!-- NO CURRENT WORK -->
+
+            <div class="no-current-work">
+
+                <i class="fa-solid fa-circle-check"></i>
+
+
+                <h3>
+
+                    No Current Work
+
+                </h3>
+
+
+                <p>
+
+                    You currently have no orders in progress.
+
+                </p>
+
+            </div>
+
+
+            {% endif %}
+
+        </section>
+
+
+
+        <!-- =================================================
+             WORK REQUIRING ACTION
+        ================================================== -->
+
+        <section class="section-block">
+
+
+            <div class="section-heading">
+
+
+                <div>
+
+                    <h2>
+
+                        <i class="fa-solid fa-bell"></i>
+
+                        Work Requiring Action
+
+                    </h2>
+
+
+                    <p>
+
+                        Orders waiting for your response
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            {% if action_orders %}
+
+
+                {% for work in action_orders %}
+
+
+                <div class="action-card">
+
+
+                    <div class="action-info">
+
+
+                        <div class="action-order">
+
+
+                            <strong>
+
+                                {{ work.customer.order_id }}
+
+                            </strong>
+
+
+                            <span>
+
+                                {{ work.customer.customer_name }}
+
+                            </span>
+
+
+                            {% if work.customer.product_code %}
+
+                            <span>
+
+                                •
+
+                            </span>
+
+
+                            <span>
+
+                                {{ work.customer.product_code }}
+
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+
+                        {% if work.work_type %}
+
+                        <p>
+
+                            Work: {{ work.work_type }}
+
+                        </p>
+
+                        {% endif %}
+
+
+
+                        {% if work.expected_completion_date %}
+
+                        <span class="due-date">
+
+                            <i class="fa-regular fa-calendar"></i>
+
+                            Due:
+
+                            {{ work.expected_completion_date|date:"d M Y" }}
+
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+
+                    <button
+                        type="button"
+                        class="accept-btn"
+                        onclick="acceptWork('{{ work.id }}')">
+
+                        <i class="fa-solid fa-check"></i>
+
+                        Accept Work
+
+                    </button>
+
+
+                </div>
+
 
                 {% endfor %}
 
-                </tbody>
 
-            </table>
+            {% else %}
 
-        </div>
 
-        {% else %}
+                <div class="no-current-work">
 
-        <div class="empty-box">
+                    <i class="fa-solid fa-circle-check"></i>
 
-            No Current Orders Found
 
-        </div>
+                    <h3>
 
-        {% endif %}
+                        No Pending Work
+
+                    </h3>
+
+
+                    <p>
+
+                        There are no orders waiting for your response.
+
+                    </p>
+
+                </div>
+
+
+            {% endif %}
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             LOWER TWO COLUMNS
+        ================================================== -->
+
+        <section class="bottom-grid">
+
+
+
+            <!-- =================================================
+                 UPCOMING DEADLINES
+            ================================================== -->
+
+            <div class="panel">
+
+
+                <div class="panel-header">
+
+
+                    <h2>
+
+                        <i class="fa-regular fa-calendar"></i>
+
+                        Upcoming Deadlines
+
+                    </h2>
+
+                </div>
+
+
+
+                <div class="deadline-list">
+
+
+                    {% if upcoming_deadlines %}
+
+
+                        {% for work in upcoming_deadlines %}
+
+
+                        <div class="deadline-item">
+
+
+                            <div class="deadline-status
+                                {% if work.priority == 'High' %}
+                                    red
+                                {% elif work.priority == 'Medium' %}
+                                    orange
+                                {% else %}
+                                    green
+                                {% endif %}">
+                            </div>
+
+
+
+                            <div class="deadline-info">
+
+
+                                <strong>
+
+                                    {{ work.customer.order_id }}
+
+                                </strong>
+
+
+                                <span>
+
+                                    {{ work.customer.product_code }}
+
+                                </span>
+
+                            </div>
+
+
+
+                            <strong>
+
+                                {% if work.expected_completion_date %}
+
+                                    {{ work.expected_completion_date|date:"d M" }}
+
+                                {% else %}
+
+                                    Not Set
+
+                                {% endif %}
+
+                            </strong>
+
+
+                        </div>
+
+
+                        {% endfor %}
+
+
+                    {% else %}
+
+
+                        <div class="no-current-work">
+
+
+                            <i class="fa-regular fa-calendar"></i>
+
+
+                            <p>
+
+                                No upcoming deadlines.
+
+                            </p>
+
+                        </div>
+
+
+                    {% endif %}
+
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 WORKER PROFILE
+            ================================================== -->
+
+            <div class="panel"
+                 id="profile">
+
+
+                <div class="panel-header">
+
+
+                    <h2>
+
+                        <i class="fa-solid fa-user"></i>
+
+                        My Profile
+
+                    </h2>
+
+                </div>
+
+
+
+                <div class="activity-list">
+
+
+                    <div class="activity-item">
+
+
+                        <div class="activity-icon work">
+
+                            <i class="fa-solid fa-user"></i>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong>
+
+                                {{ worker.name }}
+
+                            </strong>
+
+
+                            <span>
+
+                                Worker ID:
+                                {{ worker.personal_id }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    {% if worker.email %}
+
+                    <div class="activity-item">
+
+
+                        <div class="activity-icon photo">
+
+                            <i class="fa-solid fa-envelope"></i>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong>
+
+                                Email
+
+                            </strong>
+
+
+                            <span>
+
+                                {{ worker.email }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+
+                    {% if worker.phone %}
+
+                    <div class="activity-item">
+
+
+                        <div class="activity-icon success">
+
+                            <i class="fa-solid fa-phone"></i>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong>
+
+                                Phone
+
+                            </strong>
+
+
+                            <span>
+
+                                {{ worker.phone }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+
+<!-- =========================================================
+     UPDATE PROGRESS MODAL
+========================================================= -->
+
+<div id="progressModal"
+     class="modal-overlay">
+
+
+    <div class="modal-box">
+
+
+        <button
+            type="button"
+            class="modal-close"
+            onclick="closeProgressModal()">
+
+            <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+
+        <h2>
+
+            Update Work Progress
+
+        </h2>
+
+
+        <p id="modalOrder">
+
+            Order
+
+        </p>
+
+
+
+        <form onsubmit="saveProgress(event)">
+
+
+            <label>
+
+                Progress Percentage
+
+            </label>
+
+
+            <div class="range-wrapper">
+
+
+                <input
+                    type="range"
+                    id="progressRange"
+                    min="0"
+                    max="100"
+                    value="0"
+                    oninput="updateProgressValue()">
+
+
+
+                <strong id="progressValue">
+
+                    0%
+
+                </strong>
+
+            </div>
+
+
+
+            <label>
+
+                Current Stage
+
+            </label>
+
+
+            <select id="currentStage">
+
+                <option value="">
+
+                    Select Current Stage
+
+                </option>
+
+
+                <option value="Cutting">
+
+                    Cutting
+
+                </option>
+
+
+                <option value="Border Work">
+
+                    Border Work
+
+                </option>
+
+
+                <option value="Embroidery">
+
+                    Embroidery
+
+                </option>
+
+
+                <option value="Sleeve Work">
+
+                    Sleeve Work
+
+                </option>
+
+
+                <option value="Finishing">
+
+                    Finishing
+
+                </option>
+
+            </select>
+
+
+
+            <label>
+
+                Progress Note
+
+            </label>
+
+
+            <textarea
+                id="progressNote"
+                rows="4"
+                placeholder="Describe the current progress..."></textarea>
+
+
+
+            <label>
+
+                Progress Photo
+
+            </label>
+
+
+            <input
+                type="file"
+                id="progressPhoto"
+                accept="image/*">
+
+
+
+            <label>
+
+                Revised Completion Date
+
+            </label>
+
+
+            <input
+                type="date"
+                id="completionDate">
+
+
+
+            <label>
+
+                Delay Reason
+
+            </label>
+
+
+            <textarea
+                id="delayReason"
+                rows="3"
+                placeholder="Enter delay reason if applicable..."></textarea>
+
+
+
+            <button
+                type="submit"
+                class="save-progress-btn">
+
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                Save Progress
+
+            </button>
+
+
+        </form>
 
     </div>
 
 </div>
 
-<!-- Bootstrap JS -->
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="{% static 'js/worker_dashboard.js' %}"></script>
+
 
 </body>
 

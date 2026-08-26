@@ -588,7 +588,7 @@ def loginaction(request):
 
         sql = """
         SELECT *
-        FROM myprojectapp_worker
+        FROM myprojectapp_workers
         WHERE personal_id = %s
         AND name = %s
         """
@@ -614,43 +614,194 @@ def loginaction(request):
             )
 
     return render(request, 'home.html')
+from django.shortcuts import render, get_object_or_404
+from .models import Workers, assigned_Work
+
+
 
 def worker_dashboard(request):
 
-    worker_id = request.session.get('worker_id')
+    # =====================================================
+    # GET LOGGED-IN WORKER ID FROM SESSION
+    # =====================================================
 
-    data = assigned_Work.objects.filter(
-        worker_id=worker_id,
-        work_status='In Progress'
+    worker_id = request.session.get("worker_id")
+
+    if not worker_id:
+        return render(request, "worker_login.html")
+
+
+    # =====================================================
+    # GET LOGGED-IN WORKER
+    # =====================================================
+
+    worker = get_object_or_404(
+        Workers,
+        id=worker_id
     )
+
+
+    # =====================================================
+    # TOTAL ORDERS ASSIGNED TO THIS WORKER
+    # =====================================================
+
+    total_orders = assigned_Work.objects.filter(
+        worker=worker
+    ).exclude(
+        work_status="Cancelled"
+    ).count()
+
+
+    # =====================================================
+    # PENDING ORDERS
+    # Orders waiting for worker acceptance
+    # =====================================================
+
+    pending_orders = assigned_Work.objects.filter(
+    worker=worker,
+    work_status__in=[
+        "Accepted by Worker",
+        "Work Started",
+        "In Progress",
+        "Quality Checking",
+        "Work Completed",
+        "Ready for Delivery",
+        ]
+     ).count()
+
+    # =====================================================
+    # IN PROGRESS
+    # Orders accepted by worker
+    # =====================================================
+
+    in_progress_orders = assigned_Work.objects.filter(
+        worker=worker,
+        work_status="In Progress"
+    ).count()
+
+
+    # =====================================================
+    # COMPLETED ORDERS
+    # =====================================================
+
+    completed_orders = assigned_Work.objects.filter(
+        worker=worker,
+        work_status__in=[
+            "Work Completed",
+            "Ready for Delivery",
+            "Delivered"
+        ]
+    ).count()
+
+
+    # =====================================================
+    # CURRENT WORK
+    # Only accepted work is considered current work
+    # =====================================================
+
+    current_work = assigned_Work.objects.filter(
+        worker=worker,
+        work_status="Accepted by Worker"
+    ).select_related(
+        "customer",
+        "worker"
+    ).order_by(
+        "-assigned_date"
+    ).first()
+
+
+    # =====================================================
+    # WORK REQUIRING ACTION
+    # Orders waiting for worker acceptance
+    # =====================================================
+
+    action_orders = assigned_Work.objects.filter(
+        worker=worker,
+        work_status="Assigned"
+    ).select_related(
+        "customer",
+        "worker"
+    ).order_by(
+        "expected_completion_date"
+    )
+
+
+    # =====================================================
+    # UPCOMING DEADLINES
+    # =====================================================
+
+    upcoming_deadlines = assigned_Work.objects.filter(
+        worker=worker
+    ).exclude(
+        work_status__in=[
+            "Work Completed",
+            "Ready for Delivery",
+            "Delivered",
+            "Cancelled"
+        ]
+    ).select_related(
+        "customer"
+    ).order_by(
+        "expected_completion_date"
+    )[:5]
+
+
+    # =====================================================
+    # CONTEXT
+    # =====================================================
+
+    context = {
+
+        # Worker information
+        "worker": worker,
+
+        # Statistics
+        "total_orders": total_orders,
+        "pending_orders": pending_orders,
+        "in_progress_orders": in_progress_orders,
+        "completed_orders": completed_orders,
+
+        # Work
+        "current_work": current_work,
+        "action_orders": action_orders,
+        "upcoming_deadlines": upcoming_deadlines,
+    }
+
 
     return render(
         request,
-        'worker_dashboard.html',
-        {
-            'data': data
-        }
+        "worker_dashboard.html",
+        context
+    )
+def neworders(request, id):
+
+    work = get_object_or_404(
+        assigned_Work.objects.select_related(
+            'customer',
+            'worker'
+        ),
+        id=id
     )
 
+    # Get the latest order status
+    latest_status = OrderStatus.objects.filter(
+        order=work.customer
+    ).order_by('-updated_at').first()
 
-
-
-def neworders(request):
-
-    worker_id = request.session.get('worker_id')
-
-    data = assigned_Work.objects.filter(
-        worker_id=worker_id,
-        work_status='Pending'
-    )
+    context = {
+        'work': work,
+        'order': work.customer,
+        'worker': work.worker,
+        'latest_status': latest_status,
+    }
 
     return render(
         request,
         'neworders.html',
-        {
-            'data': data
-        }
+        context
     )
+
+    
 
 from django.shortcuts import redirect, get_object_or_404
 
@@ -764,6 +915,7 @@ def trackorder(request):
 
         work_status__in=[
             "Assigned",
+            "Fabric Send",
             "Accepted by Worker",
             "Fabric Collected",
             "Work Started",
@@ -1102,4 +1254,410 @@ def assign_fabric(request):
         {
             "assigned_fabrics": assigned_fabrics
         }
+    )
+def assignfabric(request):
+
+    assignments = assigned_Work.objects.filter(
+        work_status="Assigned"
+    ).select_related(
+        "customer",
+        "worker"
+    ).order_by(
+        "-assigned_date"
+    )
+
+    context = {
+        "assignments": assignments,
+    }
+
+    return render(
+        request,
+        "assignfabric.html",
+        context
+    )
+
+
+
+# ============================================================
+# ASSIGN FABRIC - SHOW FORM / SAVE FABRIC
+# ============================================================
+
+@transaction.atomic
+def assign_fabric_form(request, id):
+
+    # --------------------------------------------------------
+    # GET ASSIGNMENT
+    # --------------------------------------------------------
+
+    assignment = get_object_or_404(
+        assigned_Work.objects.select_related(
+            'customer',
+            'worker'
+        ),
+        id=id
+    )
+
+    order = assignment.customer
+    worker = assignment.worker
+
+    # --------------------------------------------------------
+    # DO NOT ALLOW FABRIC TO BE SENT AGAIN
+    # --------------------------------------------------------
+
+    if assignment.work_status != 'Assigned':
+
+        return HttpResponse("""
+            <script>
+                alert("Fabric has already been sent for this order.");
+                window.location.href="/assignfabric/";
+            </script>
+        """)
+
+    # ========================================================
+    # POST
+    # ========================================================
+
+    if request.method == 'POST':
+
+        # ----------------------------------------------------
+        # GET FORM VALUES
+        # ----------------------------------------------------
+
+        work_type = request.POST.get(
+            'work_type',
+            ''
+        ).strip()
+
+        fabric_quantity = request.POST.get(
+            'fabric_quantity'
+        )
+
+        fabric_details = request.POST.get(
+            'fabric_details',
+            ''
+        ).strip()
+
+        fabric_sent_date = request.POST.get(
+            'fabric_sent_date'
+        )
+
+        special_instructions = request.POST.get(
+            'special_instructions',
+            ''
+        ).strip()
+
+        reference_image = request.FILES.get(
+            'work_reference_image'
+        )
+
+        # ----------------------------------------------------
+        # VALIDATE WORK TYPE
+        # ----------------------------------------------------
+
+        if not work_type:
+
+            return HttpResponse("""
+                <script>
+                    alert("Please select the work type.");
+                    window.history.back();
+                </script>
+            """)
+
+        # ----------------------------------------------------
+        # VALIDATE QUANTITY
+        # ----------------------------------------------------
+
+        if not fabric_quantity:
+
+            return HttpResponse("""
+                <script>
+                    alert("Please enter the fabric quantity.");
+                    window.history.back();
+                </script>
+            """)
+
+        # ----------------------------------------------------
+        # FABRIC SENT DATE
+        # ----------------------------------------------------
+
+        if not fabric_sent_date:
+
+            fabric_sent_date = timezone.now().date()
+
+        # ====================================================
+        # SAVE FABRIC DETAILS TO assigned_Work
+        # ====================================================
+
+        assignment.work_type = work_type
+
+        assignment.fabric_quantity = fabric_quantity
+
+        assignment.fabric_details = fabric_details
+
+        assignment.fabric_sent_date = fabric_sent_date
+
+        assignment.special_instructions = special_instructions
+
+        # ----------------------------------------------------
+        # SAVE REFERENCE IMAGE
+        # ----------------------------------------------------
+
+        if reference_image:
+
+            assignment.work_reference_image = reference_image
+
+        elif order.reference_image:
+
+            # Use preorder reference image
+            # if admin did not upload another image
+
+            assignment.work_reference_image = (
+                order.reference_image
+            )
+
+        # ====================================================
+        # CHANGE assigned_Work STATUS
+        # ====================================================
+
+        assignment.work_status = "Fabric Sent"
+
+        assignment.save()
+
+        # ====================================================
+        # CREATE ORDER STATUS HISTORY
+        # ====================================================
+
+        OrderStatus.objects.create(
+
+            order=order,
+
+            status="Fabric Sent to Worker",
+
+            remarks=(
+                "Fabric sent to worker "
+                + worker.name
+                + " for "
+                + work_type
+                + ". "
+                + "Quantity: "
+                + str(fabric_quantity)
+                + " meters. "
+                + (
+                    "Fabric details: "
+                    + fabric_details
+                    if fabric_details
+                    else ""
+                )
+                + (
+                    " Special instructions: "
+                    + special_instructions
+                    if special_instructions
+                    else ""
+                )
+            )
+
+        )
+
+        # ====================================================
+        # SUCCESS
+        # ====================================================
+
+        return HttpResponse("""
+            <script>
+                alert("Fabric sent to worker successfully.");
+                window.location.href="/assignfabric/";
+            </script>
+        """)
+
+    # ========================================================
+    # GET - SHOW FORM
+    # ========================================================
+
+    context = {
+
+        'assignment': assignment,
+
+        'order': order,
+
+        'worker': worker,
+
+        'today': timezone.now().date(),
+
+    }
+
+    return render(
+        request,
+        'assign_fabric_form.html',
+        context
+    )
+
+def calender(request):
+
+    return render(request,"calender.html")
+
+def my_orderss(request):
+
+    # Get logged-in worker ID from session
+    worker_id = request.session.get('worker_id')
+
+    # If worker is not logged in
+    if not worker_id:
+        return redirect('/login/')
+
+    # Get worker
+    worker = get_object_or_404(
+        Workers,
+        id=worker_id
+    )
+
+    # Get only orders assigned to this worker
+    assigned_works = assigned_Work.objects.filter(
+        worker=worker
+    ).select_related(
+        'customer',
+        'worker'
+    ).order_by('-assigned_date')
+
+    context = {
+        'worker': worker,
+        'assigned_works': assigned_works,
+    }
+
+    return render(
+        request,
+        'my_orderss.html',
+        context
+    )
+
+def accept_order(request, id):
+
+    if request.method == 'POST':
+
+        # Get the assigned work
+        work = get_object_or_404(
+            assigned_Work,
+            id=id
+        )
+
+        # Change Assigned_Work status
+        work.work_status = 'Accepted by Worker'
+        work.save()
+
+        # Get the customer's order
+        order = work.customer
+
+        # Update the latest OrderStatus
+        order_status = OrderStatus.objects.filter(
+            order=order
+        ).order_by('-updated_at').first()
+
+        if order_status:
+
+            order_status.status = 'Worker Accepted'
+            order_status.save()
+
+        else:
+
+            # If no status exists, create one
+            OrderStatus.objects.create(
+                order=order,
+                status='Worker Accepted'
+            )
+
+    return redirect('my_orderss')
+
+
+def accept_order(request, id):
+
+    if request.method == "POST":
+
+        # Get the assigned work
+        work = get_object_or_404(
+            assigned_Work,
+            id=id
+        )
+
+        # Change assigned work status
+        work.work_status = "Accepted by Worker"
+        work.save()
+
+        # Change the customer order status
+        order_status = OrderStatus.objects.filter(
+            order=work.customer
+        ).order_by("-updated_at").first()
+
+        if order_status:
+            order_status.status = "Worker Accepted"
+            order_status.save()
+
+        else:
+            # If no OrderStatus exists, create one
+            OrderStatus.objects.create(
+                order=work.customer,
+                status="Worker Accepted"
+            )
+
+        messages.success(
+            request,
+            f"Order {work.customer.order_id} accepted successfully."
+        )
+
+        return redirect("my_orderss")
+
+    return redirect("my_orderss")
+def pendingw(request):
+
+    # Get logged-in worker
+    worker_id = request.session.get("worker_id")
+
+    # If worker is not logged in
+    if not worker_id:
+        return render(request, "worker_login.html")
+
+    # Get worker
+    worker = get_object_or_404(
+        Workers,
+        id=worker_id
+    )
+
+    # -----------------------------------------
+    # PENDING / ACTIVE WORK STATUSES
+    # -----------------------------------------
+
+    pending_statuses = [
+        "Accepted by Worker",
+        "Work Started",
+        "In Progress",
+        "Quality Checking",
+        "Work Completed",
+        "Ready for Delivery",
+    ]
+
+    # -----------------------------------------
+    # GET PENDING ORDERS FOR THIS WORKER
+    # -----------------------------------------
+
+    pending_orders = assigned_Work.objects.filter(
+        worker=worker,
+        work_status__in=pending_statuses
+    ).select_related(
+        "worker",
+        "customer"
+    ).order_by(
+        "-assigned_date"
+    )
+
+    # -----------------------------------------
+    # CONTEXT
+    # -----------------------------------------
+
+    context = {
+        "worker": worker,
+        "pending_orders": pending_orders,
+    }
+
+    return render(
+        request,
+        "pendingw.html",
+        context
     )

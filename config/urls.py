@@ -38,8 +38,8 @@ urlpatterns = [
      path('admin/', admin.site.urls),
 
     # Open index.html first
-    #path('', views.index, name='index'),
-     path('', views.admin_dashboard, name='admin_dashboard'),
+    path('', views.index, name='index'),
+     #path('', views.admin_dashboard, name='admin_dashboard'),
 
     # Home page
     path('home/', views.home, name='home'),
@@ -62,9 +62,9 @@ urlpatterns = [
     #path('selectwoker/<int:id>/', views.select_worker),
     path('selectworker/<int:customer_id>/', views.selectworker, name='selectworker'),
     path('home/',views.loginaction),
-    path('worker_dashboard/',views.worker_dashboard),
+    path('worker_dashboard/',views.worker_dashboard,name='worker_dashboard'),
     path('loginaction/',views.loginaction,name='loginaction'),
-    path('neworders/',views.neworders,name='neworders'),
+    path('neworders/<int:id>/',views.neworders,name='neworders'),
     path('accept_order/<int:id>/', views.accept_order),
     path('completed_order/<int:id>/', views.completed_order,name='completed_order'),
      path('completed_orders/<int:id>/', views.completed_orders,name='completed_orders'),
@@ -81,7 +81,12 @@ urlpatterns = [
     path('update_order/<int:id>/', views.update_order,name='update_order'),
     path('edit_order/<int:id>/', views.edit_order, name='edit_order'),
     path('delete_order/<int:id>/', views.delete_order,name='delete_order'),
-    path('assign_fabric/',views.assign_fabric,name='assign_fabric'),
+    path('assignfabric/',views.assignfabric,name='assignfabric'),
+    path('assign_fabric_form/<int:id>/', views.assign_fabric_form,name='assign_fabric_form'),
+    path('calender/',views.calender,name='calender'),
+    path('my_orderss/',views.my_orderss,name='my_orderss'),
+    path("accept_order/<int:id>/",views.accept_order,name="accept_order" ),
+    path("pendingw/",views.pendingw,name="pendingw"),
 ]
 if settings.DEBUG:
     urlpatterns += static(

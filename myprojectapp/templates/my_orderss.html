@@ -1,0 +1,627 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Orders - Fabroses Worker Portal</title>
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet"
+          href="{% static 'css/my_orderss.css' %}">
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     MAIN CONTENT
+===================================================== -->
+
+<main class="container">
+
+
+    <!-- =================================================
+         PAGE HEADER
+    ================================================== -->
+
+    <div class="page-header">
+
+        <div class="title-section">
+
+            <div class="title-icon">
+
+                <i class="bi bi-briefcase-fill"></i>
+
+            </div>
+
+            <div>
+
+                <h1>
+                    My Assigned Orders
+                </h1>
+
+                <p>
+                    Preorders and fabrics assigned to you
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- BACK TO DASHBOARD -->
+
+        <a href="{% url 'worker_dashboard' %}"
+           class="back-btn">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Dashboard
+
+        </a>
+
+    </div>
+
+
+
+    <!-- =================================================
+         ASSIGNED ORDERS
+    ================================================== -->
+
+    {% for work in assigned_works %}
+
+
+    <div class="order-card">
+
+
+        <!-- =================================================
+             ORDER HEADER
+        ================================================== -->
+
+        <div class="order-header">
+
+
+            <!-- ORDER INFORMATION -->
+
+            <div class="order-main-info">
+
+                <div class="order-id">
+
+                    Order #{{ work.customer.order_id }}
+
+                </div>
+
+
+                <div class="order-name">
+
+                    {{ work.customer.product_code }}
+
+                </div>
+
+
+                <div class="customer">
+
+                    <i class="bi bi-person-fill"></i>
+
+                    Customer:
+                    {{ work.customer.customer_name }}
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 ORDER ACTIONS
+            ================================================== -->
+
+            <div class="order-actions">
+
+    <!-- DEBUG: temporarily show actual status -->
+    <span style="display:none;">
+        STATUS={{ work.work_status }}
+    </span>
+
+
+    {% if work.work_status == "Accepted by Worker" %}
+
+        <!-- ALREADY ACCEPTED -->
+
+        <span class="accepted-badge">
+
+            <i class="bi bi-check-circle-fill"></i>
+
+            Accepted
+
+        </span>
+
+
+    {% else %}
+
+        <!-- ACCEPT ORDER -->
+
+        <form method="POST"
+              action="{% url 'accept_order' work.id %}">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="accept-btn">
+
+                <i class="bi bi-check-circle"></i>
+
+                Accept Order
+
+            </button>
+
+        </form>
+
+    {% endif %}
+
+
+    <!-- VIEW DETAILS -->
+
+    <a href="{% url 'neworders' work.id %}"
+       class="view-details-btn">
+
+        <i class="bi bi-eye-fill"></i>
+
+        View Details
+
+    </a>
+
+</div>
+        </div>
+
+
+
+        <!-- =================================================
+             ORDER DETAILS
+        ================================================== -->
+
+        <div class="order-details">
+
+
+            <!-- PRODUCT CODE -->
+
+            <div class="detail">
+
+                <div class="detail-label">
+
+                    Product Code
+
+                </div>
+
+                <div class="detail-value">
+
+                    {{ work.customer.product_code }}
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ASSIGNED DATE -->
+
+            <div class="detail">
+
+                <div class="detail-label">
+
+                    Assigned Date
+
+                </div>
+
+                <div class="detail-value">
+
+                    {{ work.assigned_date|date:"d M Y" }}
+
+                </div>
+
+            </div>
+
+
+
+            <!-- EXPECTED COMPLETION -->
+
+            <div class="detail">
+
+                <div class="detail-label">
+
+                    Expected Completion
+
+                </div>
+
+                <div class="detail-value">
+
+                    {{ work.expected_completion_date|date:"d M Y" }}
+
+                </div>
+
+            </div>
+
+
+
+            <!-- PRIORITY -->
+
+            <div class="detail">
+
+                <div class="detail-label">
+
+                    Priority
+
+                </div>
+
+                <div class="detail-value">
+
+                    {{ work.priority }}
+
+                </div>
+
+            </div>
+
+
+
+            <!-- WORK STATUS -->
+
+            <div class="detail">
+
+                <div class="detail-label">
+
+                    Work Status
+
+                </div>
+
+                <div class="detail-value">
+
+                    {{ work.work_status }}
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- =================================================
+             PRODUCT DESCRIPTION
+        ================================================== -->
+
+        <div class="work-type">
+
+            <i class="bi bi-file-text"></i>
+
+            <strong>
+                Product Details:
+            </strong>
+
+            {{ work.customer.product_description }}
+
+        </div>
+
+
+
+        <!-- =================================================
+             WORK DETAILS
+        ================================================== -->
+
+        <div class="work-type">
+
+            <i class="bi bi-scissors"></i>
+
+            <strong>
+                Work Required:
+            </strong>
+
+            {{ work.work_type }}
+
+        </div>
+
+
+
+        <!-- =================================================
+             DESIGN DETAILS
+        ================================================== -->
+
+        <div class="work-type">
+
+            <i class="bi bi-palette"></i>
+
+            <strong>
+                Design Work:
+            </strong>
+
+            {{ work.customer.design_work_details }}
+
+        </div>
+
+
+
+        <!-- =================================================
+             FABRIC DETAILS
+        ================================================== -->
+
+        <div class="fabric-section">
+
+
+            <!-- FABRIC TITLE -->
+
+            <div class="fabric-title">
+
+                <i class="bi bi-stack"></i>
+
+                Fabric Assigned to This Order
+
+            </div>
+
+
+
+            <div class="fabric-content">
+
+
+                <!-- FABRIC TYPE -->
+
+                <div class="fabric-item">
+
+                    <div class="fabric-icon">
+
+                        <i class="bi bi-layers"></i>
+
+                    </div>
+
+
+                    <div>
+
+                        <div class="fabric-label">
+
+                            Fabric Type
+
+                        </div>
+
+                        <div class="fabric-value">
+
+                            {{ work.customer.fabric_type }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- FABRIC QUANTITY -->
+
+                <div class="fabric-item">
+
+                    <div class="fabric-icon">
+
+                        <i class="bi bi-rulers"></i>
+
+                    </div>
+
+
+                    <div>
+
+                        <div class="fabric-label">
+
+                            Quantity
+
+                        </div>
+
+                        <div class="fabric-value">
+
+                            {% if work.fabric_quantity %}
+
+                                {{ work.fabric_quantity }}
+
+                            {% else %}
+
+                                Not specified
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- FABRIC DETAILS -->
+
+                <div class="fabric-item">
+
+                    <div class="fabric-icon">
+
+                        <i class="bi bi-info-circle"></i>
+
+                    </div>
+
+
+                    <div>
+
+                        <div class="fabric-label">
+
+                            Fabric Details
+
+                        </div>
+
+                        <div class="fabric-value">
+
+                            {% if work.fabric_details %}
+
+                                {{ work.fabric_details }}
+
+                            {% else %}
+
+                                Not specified
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- FABRIC SENT DATE -->
+
+                <div class="fabric-item">
+
+                    <div class="fabric-icon">
+
+                        <i class="bi bi-calendar-check"></i>
+
+                    </div>
+
+
+                    <div>
+
+                        <div class="fabric-label">
+
+                            Fabric Sent
+
+                        </div>
+
+                        <div class="fabric-value">
+
+                            {% if work.fabric_sent_date %}
+
+                                {{ work.fabric_sent_date|date:"d M Y" }}
+
+                            {% else %}
+
+                                Not sent yet
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             SPECIAL INSTRUCTIONS
+        ================================================== -->
+
+        {% if work.special_instructions %}
+
+            <div class="work-type">
+
+                <i class="bi bi-exclamation-circle"></i>
+
+                <strong>
+                    Special Instructions:
+                </strong>
+
+                {{ work.special_instructions }}
+
+            </div>
+
+        {% endif %}
+
+
+
+        <!-- =================================================
+             REFERENCE IMAGE
+        ================================================== -->
+
+        {% if work.work_reference_image %}
+
+            <div class="reference-section">
+
+
+                <div class="fabric-title">
+
+                    <i class="bi bi-image"></i>
+
+                    Work Reference
+
+                </div>
+
+
+                <div class="reference-image">
+
+                    <img src="{{ work.work_reference_image.url }}"
+                         alt="Work Reference">
+
+                </div>
+
+
+            </div>
+
+        {% endif %}
+
+
+    </div>
+
+
+    {% empty %}
+
+
+    <!-- =================================================
+         NO ORDERS
+    ================================================== -->
+
+    <div class="empty">
+
+        <i class="bi bi-inbox"></i>
+
+        <h3>
+
+            No Assigned Orders
+
+        </h3>
+
+        <p>
+
+            There are currently no orders assigned to you.
+
+        </p>
+
+    </div>
+
+
+    {% endfor %}
+
+
+</main>
+
+
+
+<!-- =================================================
+     CUSTOM JS
+================================================== -->
+
+<script src="{% static 'js/my_orderss.js' %}"></script>
+
+
+</body>
+
+</html>

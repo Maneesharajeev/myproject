@@ -1,0 +1,730 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Pending Orders - Fabroses</title>
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet"
+          href="{% static 'css/pendingw.css' %}">
+
+</head>
+
+<body>
+
+<!-- =====================================================
+     HEADER
+===================================================== -->
+
+<header class="top-header">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            <i class="bi bi-scissors"></i>
+        </div>
+
+        <div>
+            <div class="brand-name">
+                FABROSES
+            </div>
+
+            <div class="brand-subtitle">
+                WORKER PORTAL
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="header-right">
+
+        <div class="worker-avatar">
+            AS
+        </div>
+
+        <div class="worker-info">
+
+            <strong>
+                {{ worker.name|default:"Anitha S" }}
+            </strong>
+
+            <span>
+                Worker
+            </span>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     MAIN
+===================================================== -->
+
+<main class="page-container">
+
+
+    <!-- PAGE TITLE -->
+
+    <div class="page-title">
+
+        <div class="title-icon">
+
+            <i class="bi bi-clock-history"></i>
+
+        </div>
+
+        <div>
+
+            <h1>
+                Pending Orders
+            </h1>
+
+            <p>
+                Manage your assigned orders and production tasks
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         SUMMARY
+    ================================================== -->
+
+    <div class="summary-card">
+
+        <div class="summary-icon">
+
+            <i class="bi bi-list-check"></i>
+
+        </div>
+
+        <div>
+
+            <span>
+                Pending Orders
+            </span>
+
+            <strong>
+                {{ pending_orders|length }}
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         ORDERS
+    ================================================== -->
+
+    <section class="orders-section">
+
+        {% for work in pending_orders %}
+
+        <div class="order-card">
+
+
+            <!-- ORDER HEADER -->
+
+            <div class="order-header">
+
+                <div class="order-information">
+
+                    <div class="order-number">
+                        ORDER #{{ work.customer.order_id }}
+                    </div>
+
+                    <h2>
+                        {{ work.customer.product_code }}
+                    </h2>
+
+                    <div class="customer-name">
+
+                        <i class="bi bi-person-fill"></i>
+
+                        {{ work.customer.customer_name }}
+
+                    </div>
+
+                </div>
+
+
+                <!-- STATUS -->
+
+                <div class="status-area">
+
+                    {% if work.work_status == "Assigned" %}
+
+                        <span class="status-badge assigned">
+
+                            <i class="bi bi-clock"></i>
+
+                            Assigned
+
+                        </span>
+
+                    {% elif work.work_status == "Accepted by Worker" %}
+
+                        <span class="status-badge accepted">
+
+                            <i class="bi bi-check-circle-fill"></i>
+
+                            Accepted
+
+                        </span>
+
+                    {% elif work.work_status == "Fabric Received" %}
+
+                        <span class="status-badge fabric">
+
+                            <i class="bi bi-box-seam"></i>
+
+                            Fabric Received
+
+                        </span>
+
+                    {% elif work.work_status == "Work Started" %}
+
+                        <span class="status-badge started">
+
+                            <i class="bi bi-play-circle-fill"></i>
+
+                            Work Started
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 ORDER INFORMATION
+            ================================================== -->
+
+            <div class="order-grid">
+
+
+                <div class="info-box">
+
+                    <span>
+                        Product Code
+                    </span>
+
+                    <strong>
+                        {{ work.customer.product_code }}
+                    </strong>
+
+                </div>
+
+
+                <div class="info-box">
+
+                    <span>
+                        Work Type
+                    </span>
+
+                    <strong>
+                        {{ work.work_type|default:"Not specified" }}
+                    </strong>
+
+                </div>
+
+
+                <div class="info-box">
+
+                    <span>
+                        Priority
+                    </span>
+
+                    <strong class="priority-{{ work.priority|lower }}">
+                        {{ work.priority }}
+                    </strong>
+
+                </div>
+
+
+                <div class="info-box">
+
+                    <span>
+                        Expected Completion
+                    </span>
+
+                    <strong>
+                        {{ work.expected_completion_date|date:"d M Y" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 FABRIC DETAILS
+            ================================================== -->
+
+            <div class="fabric-section">
+
+                <div class="section-heading">
+
+                    <i class="bi bi-stack"></i>
+
+                    <div>
+
+                        <h3>
+                            Fabric Details
+                        </h3>
+
+                        <p>
+                            Fabric assigned for this preorder
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="fabric-grid">
+
+
+                    <div class="fabric-item">
+
+                        <div class="fabric-icon">
+                            <i class="bi bi-layers"></i>
+                        </div>
+
+                        <div>
+
+                            <span>
+                                Fabric Type
+                            </span>
+
+                            <strong>
+                                {{ work.customer.fabric_type }}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="fabric-item">
+
+                        <div class="fabric-icon">
+                            <i class="bi bi-rulers"></i>
+                        </div>
+
+                        <div>
+
+                            <span>
+                                Quantity
+                            </span>
+
+                            <strong>
+
+                                {% if work.fabric_quantity %}
+                                    {{ work.fabric_quantity }}
+                                {% else %}
+                                    Not specified
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="fabric-item">
+
+                        <div class="fabric-icon">
+                            <i class="bi bi-info-circle"></i>
+                        </div>
+
+                        <div>
+
+                            <span>
+                                Fabric Description
+                            </span>
+
+                            <strong>
+
+                                {% if work.fabric_details %}
+                                    {{ work.fabric_details }}
+                                {% else %}
+                                    Not specified
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="fabric-item">
+
+                        <div class="fabric-icon">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+
+                        <div>
+
+                            <span>
+                                Fabric Sent
+                            </span>
+
+                            <strong>
+
+                                {% if work.fabric_sent_date %}
+
+                                    {{ work.fabric_sent_date|date:"d M Y" }}
+
+                                {% else %}
+
+                                    Not sent yet
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 PRODUCT DETAILS
+            ================================================== -->
+
+            <div class="description-section">
+
+                <div class="description-heading">
+
+                    <i class="bi bi-file-text"></i>
+
+                    Product Details
+
+                </div>
+
+                <p>
+                    {{ work.customer.product_description }}
+                </p>
+
+
+                {% if work.customer.design_work_details %}
+
+                <div class="design-details">
+
+                    <strong>
+
+                        <i class="bi bi-palette"></i>
+
+                        Design Work
+
+                    </strong>
+
+                    <span>
+                        {{ work.customer.design_work_details }}
+                    </span>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- =================================================
+                 WORKFLOW
+            ================================================== -->
+
+            <div class="workflow-section">
+
+                <div class="workflow-title">
+
+                    <i class="bi bi-diagram-3"></i>
+
+                    Production Workflow
+
+                </div>
+
+
+                <div class="workflow">
+
+                    <div class="workflow-step completed">
+
+                        <div class="step-icon">
+
+                            <i class="bi bi-check-circle-fill"></i>
+
+                        </div>
+
+                        <span>
+                            Order Assigned
+                        </span>
+
+                    </div>
+
+
+                    <div class="workflow-line"></div>
+
+
+                    <div class="workflow-step
+                        {% if work.work_status == 'Assigned' %}
+                            current
+                        {% elif work.work_status == 'Accepted by Worker' or work.work_status == 'Fabric Received' or work.work_status == 'Work Started' %}
+                            completed
+                        {% endif %}">
+
+                        <div class="step-icon">
+
+                            {% if work.work_status == "Assigned" %}
+
+                                <i class="bi bi-2-circle"></i>
+
+                            {% else %}
+
+                                <i class="bi bi-check-circle-fill"></i>
+
+                            {% endif %}
+
+                        </div>
+
+                        <span>
+                            Order Accepted
+                        </span>
+
+                    </div>
+
+
+                    <div class="workflow-line"></div>
+
+
+                    <div class="workflow-step
+                        {% if work.work_status == 'Fabric Received' or work.work_status == 'Work Started' %}
+                            completed
+                        {% elif work.work_status == 'Accepted by Worker' %}
+                            current
+                        {% endif %}">
+
+                        <div class="step-icon">
+
+                            {% if work.work_status == "Fabric Received" or work.work_status == "Work Started" %}
+
+                                <i class="bi bi-check-circle-fill"></i>
+
+                            {% else %}
+
+                                <i class="bi bi-3-circle"></i>
+
+                            {% endif %}
+
+                        </div>
+
+                        <span>
+                            Fabric Received
+                        </span>
+
+                    </div>
+
+
+                    <div class="workflow-line"></div>
+
+
+                    <div class="workflow-step
+                        {% if work.work_status == 'Work Started' %}
+                            completed
+                        {% elif work.work_status == 'Fabric Received' %}
+                            current
+                        {% endif %}">
+
+                        <div class="step-icon">
+
+                            {% if work.work_status == "Work Started" %}
+
+                                <i class="bi bi-check-circle-fill"></i>
+
+                            {% else %}
+
+                                <i class="bi bi-4-circle"></i>
+
+                            {% endif %}
+
+                        </div>
+
+                        <span>
+                            Work Started
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     ACTION BUTTONS
+                ================================================== -->
+
+                <div class="action-buttons">
+
+
+                    <!-- ACCEPT -->
+
+                    {% if work.work_status == "Assigned" %}
+
+                    <form method="POST"
+                          action="{% url 'accept_order' work.id %}"
+                          class="action-form">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="action-btn accept">
+
+                            <i class="bi bi-check-circle"></i>
+
+                            Accept Order
+
+                        </button>
+
+                    </form>
+
+                    {% endif %}
+
+
+                    <!-- FABRIC RECEIVED -->
+
+                    {% if work.work_status == "Accepted by Worker" %}
+
+                    <form method="POST"
+                          action="#"
+                          class="action-form">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="action-btn fabric-btn">
+
+                            <i class="bi bi-box-seam"></i>
+
+                            Confirm Fabric Received
+
+                        </button>
+
+                    </form>
+
+                    {% endif %}
+
+
+                    <!-- START WORK -->
+
+                    {% if work.work_status == "Fabric Received" %}
+
+                    <form method="POST"
+                          action="{% url 'start_work' work.id %}"
+                          class="action-form">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="action-btn start-btn">
+
+                            <i class="bi bi-play-circle"></i>
+
+                            Start Work
+
+                        </button>
+
+                    </form>
+
+                    {% endif %}
+
+
+                    <!-- VIEW DETAILS -->
+
+                    <a href="{% url 'neworders' work.id %}"
+                       class="action-btn view-btn">
+
+                        <i class="bi bi-eye"></i>
+
+                        View Full Details
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% empty %}
+
+
+        <!-- NO ORDERS -->
+
+        <div class="empty-state">
+
+            <div class="empty-icon">
+
+                <i class="bi bi-check2-circle"></i>
+
+            </div>
+
+            <h2>
+                No Pending Orders
+            </h2>
+
+            <p>
+                You currently have no pending orders.
+            </p>
+
+            <a href="{% url 'worker_dashboard' %}"
+               class="dashboard-btn">
+
+                <i class="bi bi-arrow-left"></i>
+
+                Back to Dashboard
+
+            </a>
+
+        </div>
+
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+
+<script src="{% static 'js/pendingw.js' %}"></script>
+
+</body>
+
+</html>

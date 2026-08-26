@@ -1,0 +1,966 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Reports & Analytics | Fabroses</title>
+
+    <!-- Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Reports CSS -->
+    <link
+        rel="stylesheet"
+        href="{% static 'css/report.css' %}">
+
+</head>
+
+
+<body>
+
+
+<div class="reports-container">
+
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="page-header">
+
+
+        <a href="{% url 'admin_dashboard' %}"
+           class="back-dashboard">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Back to Dashboard
+
+        </a>
+
+
+        <div class="header-main">
+
+            <div class="header-icon">
+
+                <i class="fa-solid fa-chart-pie"></i>
+
+            </div>
+
+
+            <div>
+
+                <h1>
+                    Reports & Analytics
+                </h1>
+
+                <p>
+                    Monitor orders, workers, fabric usage and business performance
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="header-date">
+
+            <i class="fa-regular fa-calendar"></i>
+
+            August 2026
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         DATE FILTER
+    ====================================================== -->
+
+    <div class="filter-card">
+
+
+        <div class="filter-title">
+
+            <i class="fa-solid fa-filter"></i>
+
+            DATE RANGE
+
+        </div>
+
+
+        <div class="filter-controls">
+
+
+            <select id="dateRange"
+                    class="date-select">
+
+                <option value="month">
+                    This Month
+                </option>
+
+                <option value="last_month">
+                    Last Month
+                </option>
+
+                <option value="last_3_months">
+                    Last 3 Months
+                </option>
+
+                <option value="this_year">
+                    This Year
+                </option>
+
+                <option value="custom">
+                    Custom Range
+                </option>
+
+            </select>
+
+
+            <input
+                type="date"
+                id="fromDate"
+                class="date-input">
+
+
+            <input
+                type="date"
+                id="toDate"
+                class="date-input">
+
+
+            <button
+                type="button"
+                id="generateReport"
+                class="generate-btn">
+
+                <i class="fa-solid fa-file-lines"></i>
+
+                Generate Report
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         STATISTICS
+    ====================================================== -->
+
+    <div class="stats-grid">
+
+
+        <!-- TOTAL ORDERS -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon purple">
+
+                <i class="fa-solid fa-box"></i>
+
+            </div>
+
+
+            <div class="stat-content">
+
+                <span class="stat-title">
+                    TOTAL ORDERS
+                </span>
+
+                <strong>
+                    {{ total_orders|default:"128" }}
+                </strong>
+
+                <small class="positive">
+
+                    <i class="fa-solid fa-arrow-up"></i>
+
+                    12.5%
+
+                </small>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- WORKERS -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon blue">
+
+                <i class="fa-solid fa-user-group"></i>
+
+            </div>
+
+
+            <div class="stat-content">
+
+                <span class="stat-title">
+                    WORKERS
+                </span>
+
+                <strong>
+                    {{ total_workers|default:"24" }}
+                </strong>
+
+                <small class="positive">
+
+                    <i class="fa-solid fa-arrow-up"></i>
+
+                    4.2%
+
+                </small>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- FABRIC -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon orange">
+
+                <i class="fa-solid fa-scroll"></i>
+
+            </div>
+
+
+            <div class="stat-content">
+
+                <span class="stat-title">
+                    FABRIC SENT
+                </span>
+
+                <strong>
+                    {{ fabric_sent|default:"486" }} m
+                </strong>
+
+                <small class="positive">
+
+                    <i class="fa-solid fa-arrow-up"></i>
+
+                    8.7%
+
+                </small>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- DELIVERED -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon green">
+
+                <i class="fa-solid fa-truck"></i>
+
+            </div>
+
+
+            <div class="stat-content">
+
+                <span class="stat-title">
+                    DELIVERED
+                </span>
+
+                <strong>
+                    {{ delivered_orders|default:"96" }}
+                </strong>
+
+                <small class="positive">
+
+                    <i class="fa-solid fa-arrow-up"></i>
+
+                    15.3%
+
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         CHARTS
+    ====================================================== -->
+
+    <div class="charts-grid">
+
+
+        <!-- ORDER PERFORMANCE -->
+
+        <div class="chart-card">
+
+
+            <div class="card-heading">
+
+                <div>
+
+                    <h2>
+                        <i class="fa-solid fa-chart-line"></i>
+                        Order Performance
+                    </h2>
+
+                    <p>
+                        Monthly order overview
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="chart-container">
+
+                <canvas id="ordersChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ORDER STATUS -->
+
+        <div class="chart-card status-card">
+
+
+            <div class="card-heading">
+
+                <div>
+
+                    <h2>
+                        <i class="fa-solid fa-chart-pie"></i>
+                        Order Status
+                    </h2>
+
+                    <p>
+                        Current order distribution
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="status-chart-wrapper">
+
+                <div class="donut-container">
+
+                    <canvas id="statusChart"></canvas>
+
+                </div>
+
+
+                <div class="status-list">
+
+
+                    <div class="status-item">
+
+                        <span class="status-color assigned"></span>
+
+                        <span>
+                            Assigned
+                        </span>
+
+                        <strong>
+                            18%
+                        </strong>
+
+                    </div>
+
+
+                    <div class="status-item">
+
+                        <span class="status-color progress"></span>
+
+                        <span>
+                            Progress
+                        </span>
+
+                        <strong>
+                            32%
+                        </strong>
+
+                    </div>
+
+
+                    <div class="status-item">
+
+                        <span class="status-color completed"></span>
+
+                        <span>
+                            Completed
+                        </span>
+
+                        <strong>
+                            38%
+                        </strong>
+
+                    </div>
+
+
+                    <div class="status-item">
+
+                        <span class="status-color delivered"></span>
+
+                        <span>
+                            Delivered
+                        </span>
+
+                        <strong>
+                            12%
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         WORKER + FABRIC
+    ====================================================== -->
+
+    <div class="bottom-grid">
+
+
+        <!-- WORKER PERFORMANCE -->
+
+        <div class="table-card">
+
+
+            <div class="table-header">
+
+                <h2>
+
+                    <i class="fa-solid fa-user-gear"></i>
+
+                    Worker Performance
+
+                </h2>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Worker
+                            </th>
+
+                            <th>
+                                Orders
+                            </th>
+
+                            <th>
+                                Completed
+                            </th>
+
+                            <th>
+                                Rate
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+
+                        <tr>
+
+                            <td>
+                                <div class="worker-name">
+                                    Anitha S
+                                </div>
+                            </td>
+
+                            <td>
+                                18
+                            </td>
+
+                            <td>
+                                16
+                            </td>
+
+                            <td>
+                                <span class="rate good">
+                                    89%
+                                </span>
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td>
+                                <div class="worker-name">
+                                    Rahul K
+                                </div>
+                            </td>
+
+                            <td>
+                                15
+                            </td>
+
+                            <td>
+                                13
+                            </td>
+
+                            <td>
+                                <span class="rate good">
+                                    87%
+                                </span>
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td>
+                                <div class="worker-name">
+                                    Meena R
+                                </div>
+                            </td>
+
+                            <td>
+                                14
+                            </td>
+
+                            <td>
+                                12
+                            </td>
+
+                            <td>
+                                <span class="rate good">
+                                    86%
+                                </span>
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td>
+                                <div class="worker-name">
+                                    Priya M
+                                </div>
+                            </td>
+
+                            <td>
+                                12
+                            </td>
+
+                            <td>
+                                11
+                            </td>
+
+                            <td>
+                                <span class="rate excellent">
+                                    92%
+                                </span>
+                            </td>
+
+                        </tr>
+
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- FABRIC USAGE -->
+
+        <div class="table-card">
+
+
+            <div class="table-header">
+
+                <h2>
+
+                    <i class="fa-solid fa-scroll"></i>
+
+                    Fabric Usage
+
+                </h2>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Fabric Type
+                            </th>
+
+                            <th>
+                                Used
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+
+                        <tr>
+
+                            <td>
+                                Silk
+                            </td>
+
+                            <td>
+                                <strong>120 m</strong>
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td>
+                                Cotton
+                            </td>
+
+                            <td>
+                                <strong>96 m</strong>
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td>
+                                Georgette
+                            </td>
+
+                            <td>
+                                <strong>82 m</strong>
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td>
+                                Linen
+                            </td>
+
+                            <td>
+                                <strong>65 m</strong>
+                            </td>
+
+                        </tr>
+
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         ATTENTION REQUIRED
+    ====================================================== -->
+
+    <div class="attention-card">
+
+
+        <h2>
+
+            <i class="fa-solid fa-triangle-exclamation"></i>
+
+            ATTENTION REQUIRED
+
+        </h2>
+
+
+        <div class="attention-grid">
+
+
+            <div class="attention-item danger">
+
+                <div class="attention-icon">
+
+                    <i class="fa-solid fa-circle-exclamation"></i>
+
+                </div>
+
+                <div>
+
+                    <strong>
+                        5 Orders overdue
+                    </strong>
+
+                    <span>
+                        Require immediate attention
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="attention-item warning">
+
+                <div class="attention-icon">
+
+                    <i class="fa-solid fa-clock"></i>
+
+                </div>
+
+                <div>
+
+                    <strong>
+                        3 Orders awaiting fabric
+                    </strong>
+
+                    <span>
+                        Fabric needs to be sent
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="attention-item success">
+
+                <div class="attention-icon">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                </div>
+
+                <div>
+
+                    <strong>
+                        12 completed
+                    </strong>
+
+                    <span>
+                        Orders completed successfully
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         RECENT ACTIVITY
+    ====================================================== -->
+
+    <div class="activity-card">
+
+
+        <div class="table-header">
+
+            <h2>
+
+                <i class="fa-solid fa-clock-rotate-left"></i>
+
+                Recent Activity
+
+            </h2>
+
+        </div>
+
+
+        <div class="activity-list">
+
+
+            <div class="activity-item">
+
+                <div class="activity-icon fabric-icon">
+
+                    <i class="fa-solid fa-scroll"></i>
+
+                </div>
+
+                <div class="activity-text">
+
+                    <strong>
+                        Fabric sent
+                    </strong>
+
+                    <span>
+                        FB1024 → Rahul
+                    </span>
+
+                </div>
+
+                <time>
+                    15 Aug 2026
+                </time>
+
+            </div>
+
+
+            <div class="activity-item">
+
+                <div class="activity-icon worker-icon">
+
+                    <i class="fa-solid fa-user-check"></i>
+
+                </div>
+
+                <div class="activity-text">
+
+                    <strong>
+                        Work completed
+                    </strong>
+
+                    <span>
+                        FB1021 → Anitha
+                    </span>
+
+                </div>
+
+                <time>
+                    14 Aug 2026
+                </time>
+
+            </div>
+
+
+            <div class="activity-item">
+
+                <div class="activity-icon order-icon">
+
+                    <i class="fa-solid fa-box"></i>
+
+                </div>
+
+                <div class="activity-text">
+
+                    <strong>
+                        New order
+                    </strong>
+
+                    <span>
+                        FB1025
+                    </span>
+
+                </div>
+
+                <time>
+                    14 Aug 2026
+                </time>
+
+            </div>
+
+
+            <div class="activity-item">
+
+                <div class="activity-icon delivery-icon">
+
+                    <i class="fa-solid fa-truck"></i>
+
+                </div>
+
+                <div class="activity-text">
+
+                    <strong>
+                        Order delivered
+                    </strong>
+
+                    <span>
+                        FB1018
+                    </span>
+
+                </div>
+
+                <time>
+                    13 Aug 2026
+                </time>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<script src="{% static 'js/report.js' %}"></script>
+
+</body>
+
+</html>

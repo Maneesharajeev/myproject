@@ -1,0 +1,662 @@
+/* =====================================================
+   RESET
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* =====================================================
+   BODY
+===================================================== */
+
+body {
+    font-family: Arial, sans-serif;
+
+    background: #f6f7fb;
+
+    color: #172554;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.top-header {
+
+    height: 95px;
+
+    background: white;
+
+    border-bottom: 1px solid #e5e7eb;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 55px;
+}
+
+
+.brand {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+}
+
+
+.brand-icon {
+
+    width: 58px;
+
+    height: 58px;
+
+    background: #6d28d9;
+
+    color: white;
+
+    border-radius: 15px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 28px;
+}
+
+
+.brand-name {
+
+    font-size: 25px;
+
+    font-weight: 700;
+
+    color: #4c1d95;
+}
+
+
+.brand-subtitle {
+
+    font-size: 14px;
+
+    letter-spacing: 2px;
+
+    color: #8b7ca8;
+
+    margin-top: 3px;
+}
+
+
+/* =====================================================
+   WORKER HEADER
+===================================================== */
+
+.header-right {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 14px;
+}
+
+
+.worker-avatar {
+
+    width: 58px;
+
+    height: 58px;
+
+    border-radius: 50%;
+
+    background: #ede9fe;
+
+    color: #5b21b6;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-weight: 700;
+
+    font-size: 18px;
+}
+
+
+.worker-info {
+
+    display: flex;
+
+    flex-direction: column;
+}
+
+
+.worker-info strong {
+
+    font-size: 17px;
+
+    color: #1e1b4b;
+}
+
+
+.worker-info span {
+
+    color: #8b7ca8;
+
+    margin-top: 4px;
+}
+
+
+/* =====================================================
+   PAGE
+===================================================== */
+
+.page-container {
+
+    max-width: 1050px;
+
+    margin: 50px auto;
+
+    padding: 0 25px;
+}
+
+
+/* =====================================================
+   PAGE TITLE
+===================================================== */
+
+.page-title {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 20px;
+
+    margin-bottom: 30px;
+}
+
+
+.title-icon {
+
+    width: 75px;
+
+    height: 75px;
+
+    border-radius: 20px;
+
+    background: #ede9fe;
+
+    color: #6d28d9;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 34px;
+}
+
+
+.page-title h1 {
+
+    font-size: 34px;
+
+    color: #3b176d;
+
+    margin-bottom: 8px;
+}
+
+
+.page-title p {
+
+    color: #7c6f9b;
+
+    font-size: 16px;
+}
+
+
+/* =====================================================
+   ORDER CARD
+===================================================== */
+
+.order-card {
+
+    background: white;
+
+    border-radius: 20px;
+
+    padding: 35px;
+
+    box-shadow:
+        0 8px 30px rgba(76, 29, 149, 0.08);
+
+    border: 1px solid #eee9f8;
+}
+
+
+/* =====================================================
+   ORDER HEADER
+===================================================== */
+
+.order-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding-bottom: 25px;
+
+    border-bottom: 1px solid #eee9f8;
+
+    margin-bottom: 30px;
+}
+
+
+.order-number {
+
+    color: #7c3aed;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    margin-bottom: 8px;
+}
+
+
+.order-header h2 {
+
+    font-size: 24px;
+
+    color: #172554;
+}
+
+
+.customer {
+
+    color: #64748b;
+
+    margin-top: 8px;
+}
+
+
+.status-badge {
+
+    padding: 10px 18px;
+
+    border-radius: 30px;
+
+    background: #ede9fe;
+
+    color: #6d28d9;
+
+    font-size: 14px;
+
+    font-weight: 600;
+}
+
+
+/* =====================================================
+   FORM TITLE
+===================================================== */
+
+.form-title {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    margin-bottom: 25px;
+}
+
+
+.form-title i {
+
+    color: #6d28d9;
+
+    font-size: 24px;
+}
+
+
+.form-title h3 {
+
+    font-size: 21px;
+
+    color: #312e81;
+}
+
+
+/* =====================================================
+   FORM GRID
+===================================================== */
+
+.form-grid {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 25px;
+}
+
+
+.form-group {
+
+    display: flex;
+
+    flex-direction: column;
+}
+
+
+.form-group.full {
+
+    grid-column: span 2;
+}
+
+
+.form-group label {
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    color: #475569;
+
+    margin-bottom: 9px;
+}
+
+
+.required {
+
+    color: #ef4444;
+}
+
+
+/* =====================================================
+   INPUTS
+===================================================== */
+
+.form-control {
+
+    width: 100%;
+
+    height: 50px;
+
+    padding: 0 15px;
+
+    border: 1px solid #d8d3e5;
+
+    border-radius: 10px;
+
+    background: #fff;
+
+    font-size: 15px;
+
+    color: #334155;
+
+    outline: none;
+
+    transition: 0.2s;
+}
+
+
+.form-control:focus {
+
+    border-color: #7c3aed;
+
+    box-shadow:
+        0 0 0 3px rgba(124, 58, 237, 0.1);
+}
+
+
+.form-control[readonly] {
+
+    background: #f8f7fc;
+
+    color: #64748b;
+
+    cursor: not-allowed;
+}
+
+
+.help-text {
+
+    margin-top: 7px;
+
+    font-size: 12px;
+
+    color: #94a3b8;
+}
+
+
+/* =====================================================
+   INFO BOX
+===================================================== */
+
+.info-box {
+
+    margin-top: 30px;
+
+    padding: 18px 20px;
+
+    background: #f5f3ff;
+
+    border-left: 4px solid #7c3aed;
+
+    border-radius: 10px;
+
+    display: flex;
+
+    gap: 12px;
+}
+
+
+.info-box i {
+
+    color: #7c3aed;
+
+    font-size: 20px;
+}
+
+
+.info-box p {
+
+    color: #625b78;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+}
+
+
+/* =====================================================
+   BUTTONS
+===================================================== */
+
+.action-buttons {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 15px;
+
+    margin-top: 35px;
+
+    padding-top: 25px;
+
+    border-top: 1px solid #eee9f8;
+}
+
+
+.btn {
+
+    height: 50px;
+
+    padding: 0 25px;
+
+    border-radius: 10px;
+
+    border: none;
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    text-decoration: none;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 9px;
+
+    transition: 0.2s;
+}
+
+
+/* =====================================================
+   CANCEL
+===================================================== */
+
+.cancel-btn {
+
+    background: #f1f5f9;
+
+    color: #475569;
+}
+
+
+.cancel-btn:hover {
+
+    background: #e2e8f0;
+}
+
+
+/* =====================================================
+   START WORK
+===================================================== */
+
+.start-btn {
+
+    background: #6d28d9;
+
+    color: white;
+
+    min-width: 170px;
+}
+
+
+.start-btn:hover {
+
+    background: #5b21b6;
+
+    transform: translateY(-1px);
+}
+
+
+.start-btn:disabled {
+
+    opacity: 0.6;
+
+    cursor: not-allowed;
+
+    transform: none;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 700px) {
+
+    .top-header {
+
+        padding: 0 20px;
+    }
+
+
+    .worker-info {
+
+        display: none;
+    }
+
+
+    .page-container {
+
+        margin: 30px auto;
+    }
+
+
+    .page-title {
+
+        align-items: flex-start;
+    }
+
+
+    .page-title h1 {
+
+        font-size: 27px;
+    }
+
+
+    .form-grid {
+
+        grid-template-columns: 1fr;
+    }
+
+
+    .form-group.full {
+
+        grid-column: span 1;
+    }
+
+
+    .order-header {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 15px;
+    }
+
+
+    .action-buttons {
+
+        flex-direction: column;
+    }
+
+
+    .btn {
+
+        width: 100%;
+    }
+
+}

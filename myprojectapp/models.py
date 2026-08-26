@@ -158,9 +158,9 @@ from django.utils import timezone
 class assigned_Work(models.Model):
 
     STATUS_CHOICES = (
-         ('Assigned', 'Assigned'),
-        ('Accepted by Worker', 'Accepted by Worker'),
-        ('Fabric Collected', 'Fabric Collected'),
+    ('Assigned', 'Assigned'),
+    ('Fabric Send', 'Fabric Send'),
+    ('Accepted by Worker', 'Accepted by Worker'),
     ('Work Started', 'Work Started'),
     ('In Progress', 'In Progress'),
     ('Quality Checking', 'Quality Checking'),
@@ -172,6 +172,7 @@ class assigned_Work(models.Model):
     ('Returned for Rework', 'Returned for Rework'),
 
     )
+
 
     customer = models.ForeignKey(
         customer,
@@ -222,7 +223,46 @@ class assigned_Work(models.Model):
         ('Paid','Paid'),
     ),
     default='Pending'
+
+    
 )
 
+   # =================================
+    # FABRIC / WORK DETAILS
+    # =================================
+
+    work_type = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
+    fabric_quantity = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        blank=True,
+        null=True
+    )
+
+    fabric_details = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    fabric_sent_date = models.DateField(
+        blank=True,
+        null=True
+    )
+
+    special_instructions = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    work_reference_image = models.ImageField(
+        upload_to='work_references/',
+        blank=True,
+        null=True
+    )
     def __str__(self):
         return f"{self.customer.order_id} - {self.worker.name}"

@@ -1,0 +1,217 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Fabroses Calendar</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{% static 'css/calender.css' %}">
+
+</head>
+
+<body>
+
+<div class="calendar-container">
+
+    <!-- =========================================
+     HEADER
+========================================= -->
+
+<div class="calendar-header">
+
+    <!-- BACK TO DASHBOARD -->
+
+    <a href="{% url 'admin_dashboard' %}"
+       class="back-dashboard">
+
+        <i class="fa-solid fa-arrow-left"></i>
+
+        Back to Dashboard
+
+    </a>
+
+
+    <!-- CALENDAR TITLE -->
+
+    <div class="calendar-title">
+
+        <div class="title-icon">
+
+            <i class="fa-solid fa-calendar-days"></i>
+
+        </div>
+
+        <div>
+
+            <h1>Fabroses Calendar</h1>
+
+            <p>
+                Track fabric, worker and delivery deadlines
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- CURRENT MONTH -->
+
+    <div class="current-month"
+         id="currentMonth">
+
+    </div>
+
+</div>
+    <!-- =========================================
+     CALENDAR CONTROLS
+========================================= -->
+
+<div class="calendar-controls">
+
+    <div class="navigation-buttons">
+
+        <button type="button"
+                id="prevMonth"
+                class="nav-btn">
+
+            <i class="fa-solid fa-chevron-left"></i>
+
+        </button>
+
+
+        <button type="button"
+                id="todayBtn"
+                class="today-btn">
+
+            Today
+
+        </button>
+
+
+        <button type="button"
+                id="nextMonth"
+                class="nav-btn">
+
+            <i class="fa-solid fa-chevron-right"></i>
+
+        </button>
+
+    </div>
+
+
+    <!-- MONTH SELECT -->
+
+    <select id="monthSelect"
+            class="view-select">
+
+        <option value="0">January 2026</option>
+
+        <option value="1">February 2026</option>
+
+        <option value="2">March 2026</option>
+
+        <option value="3">April 2026</option>
+
+        <option value="4">May 2026</option>
+
+        <option value="5">June 2026</option>
+
+        <option value="6">July 2026</option>
+
+        <option value="7">August 2026</option>
+
+        <option value="8">September 2026</option>
+
+        <option value="9">October 2026</option>
+
+        <option value="10">November 2026</option>
+
+        <option value="11">December 2026</option>
+
+    </select>
+
+</div>
+    <!-- =========================================
+         CALENDAR
+    ========================================== -->
+
+    <div class="calendar-card">
+
+        <!-- DAYS -->
+
+        <div class="calendar-weekdays">
+
+            <div>MON</div>
+            <div>TUE</div>
+            <div>WED</div>
+            <div>THU</div>
+            <div>FRI</div>
+            <div>SAT</div>
+            <div>SUN</div>
+
+        </div>
+
+
+        <!-- DATES -->
+
+        <div id="calendarDays"
+             class="calendar-days">
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+         EVENT LEGEND
+    ========================================== -->
+
+    <div class="calendar-legend">
+
+        <div class="legend-item">
+
+            <span class="legend-dot fabric"></span>
+
+            Fabric Sent
+
+        </div>
+
+
+        <div class="legend-item">
+
+            <span class="legend-dot worker"></span>
+
+            Worker Due
+
+        </div>
+
+
+        <div class="legend-item">
+
+            <span class="legend-dot delivery"></span>
+
+            Customer Delivery
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="{% static 'js/calender.js' %}"></script>
+
+</body>
+
+</html>
