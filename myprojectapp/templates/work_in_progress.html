@@ -1,0 +1,1396 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Work In Progress | Fabroses</title>
+
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+
+    <!-- Work In Progress CSS -->
+    <link rel="stylesheet"
+          href="{% static 'css/work_in_progress.css' %}">
+
+</head>
+
+
+<body>
+
+
+<div class="page-container">
+
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="page-header">
+
+        <a href="/worker_dashboard/"
+           class="back-btn">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Dashboard
+
+        </a>
+
+
+        <h1>
+            Work In Progress
+        </h1>
+
+
+        <p>
+            Track active production work, progress history and updates
+        </p>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         ACTIVE WORK
+    ====================================================== -->
+
+    <section class="section-card">
+
+
+        <!-- SECTION HEADER -->
+
+        <div class="section-heading">
+
+            <div class="heading-icon">
+
+                <i class="bi bi-tools"></i>
+
+            </div>
+
+
+            <div>
+
+                <h2>
+                    Active Work
+                </h2>
+
+                <p>
+                    Orders currently in production
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+
+        {% if work_data %}
+
+
+            {% for item in work_data %}
+
+
+            <!-- =================================================
+                 ACTIVE WORK CARD
+            ================================================== -->
+
+            <div class="active-work-card">
+
+
+                <!-- WORK HEADER -->
+
+                <div class="work-card-header">
+
+
+                    <div>
+
+                        <div class="order-number">
+
+                            ORDER #
+
+                            {{ item.work.customer.order_id }}
+
+                        </div>
+
+
+                        <div class="product-code">
+
+                            Product Code:
+
+                            {{ item.work.customer.product_code|default:"-" }}
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="status-badge">
+
+                        <span class="status-dot"></span>
+
+                        WORK IN PROGRESS
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- =================================================
+                     CUSTOMER INFORMATION
+                ================================================== -->
+
+                <div class="customer-row">
+
+                    <span class="label">
+                        Customer
+                    </span>
+
+                    <strong>
+                        {{ item.work.customer.order_id }}
+                    </strong>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     WORK INFORMATION
+                ================================================== -->
+
+                <div class="info-grid">
+
+
+                    <!-- WORK TYPE -->
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            WORK TYPE
+                        </span>
+
+                        <strong>
+
+                            {{ item.work.work_type|default:"-" }}
+
+                        </strong>
+
+                    </div>
+
+
+
+                    <!-- PRIORITY -->
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            PRIORITY
+                        </span>
+
+                        <strong>
+
+                            {{ item.work.priority|default:"-" }}
+
+                        </strong>
+
+                    </div>
+
+
+
+                    <!-- WORKER -->
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            WORKER
+                        </span>
+
+                        <strong>
+
+                            {{ item.work.worker.name|default:"Worker" }}
+
+                        </strong>
+
+                    </div>
+
+
+
+                    <!-- ASSIGNED DATE -->
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            ASSIGNED DATE
+                        </span>
+
+                        <strong>
+
+                            {{ item.work.assigned_date|date:"d M Y"|default:"-" }}
+
+                        </strong>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- =================================================
+                     PROGRESS
+                ================================================== -->
+
+                <div class="progress-section">
+
+
+                    <div class="progress-title-row">
+
+                        <span>
+                            Progress
+                        </span>
+
+
+                        <strong>
+
+                            {% if item.latest_progress %}
+
+                                {{ item.latest_progress.progress }}%
+
+                            {% else %}
+
+                                0%
+
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+
+
+                    <!-- PROGRESS BAR -->
+
+                    <div class="progress-track">
+
+                        {% if item.latest_progress %}
+
+                            <div class="progress-fill"
+                                 data-progress="{{ item.latest_progress.progress }}">
+                            </div>
+
+                        {% else %}
+
+                            <div class="progress-fill"
+                                 data-progress="0">
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+
+                    <!-- PROGRESS INFORMATION -->
+
+                    <div class="progress-footer">
+
+
+                        <!-- CURRENT STAGE -->
+
+                        <div>
+
+                            Current Stage:
+
+                            <strong>
+
+                                {% if item.latest_progress %}
+
+                                    {{ item.latest_progress.current_stage|default:"Not started" }}
+
+                                {% else %}
+
+                                    Not started
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+
+
+                        <!-- EXPECTED COMPLETION -->
+
+                        <div>
+
+                            Expected Completion:
+
+                            <strong>
+
+                                {{ item.work.expected_completion_date|date:"d M Y"|default:"-" }}
+
+                            </strong>
+
+                        </div>
+
+
+
+                        <!-- REVISED COMPLETION -->
+
+                        <div>
+
+                            Revised Completion:
+
+                            <strong>
+
+                                {% if item.latest_progress.revised_completion_date %}
+
+                                    {{ item.latest_progress.revised_completion_date|date:"d M Y" }}
+
+                                {% else %}
+
+                                    -
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- =================================================
+                 WORK DETAILS
+            ================================================== -->
+
+            <section class="section-card inner-section">
+
+
+                <div class="section-heading">
+
+                    <div class="heading-icon">
+
+                        <i class="bi bi-file-earmark-text"></i>
+
+                    </div>
+
+
+                    <div>
+
+                        <h2>
+                            Work Details
+                        </h2>
+
+                        <p>
+                            Production and fabric information
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- BASIC DETAILS -->
+
+                <div class="details-grid">
+
+
+                    <!-- FABRIC TYPE -->
+
+                    <div class="detail-box">
+
+                        <span>
+                            Fabric Type
+                        </span>
+
+                        <strong>
+
+                            {{ item.work.fabric_type|default:"-" }}
+
+                        </strong>
+
+                    </div>
+
+
+
+                    <!-- FABRIC QUANTITY -->
+
+                    <div class="detail-box">
+
+                        <span>
+                            Fabric Quantity
+                        </span>
+
+                        <strong>
+
+                            {{ item.work.fabric_quantity|default:"-" }}
+
+                        </strong>
+
+                    </div>
+
+
+
+                    <!-- WORK TYPE -->
+
+                    <div class="detail-box">
+
+                        <span>
+                            Work Type
+                        </span>
+
+                        <strong>
+
+                            {{ item.work.work_type|default:"-" }}
+
+                        </strong>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- FABRIC DETAILS -->
+
+                <div class="text-detail-box">
+
+                    <span>
+                        Fabric Details
+                    </span>
+
+                    <p>
+
+                        {{ item.work.fabric_details|default:"No fabric details available." }}
+
+                    </p>
+
+                </div>
+
+
+
+                <!-- SPECIAL INSTRUCTIONS -->
+
+                <div class="text-detail-box">
+
+                    <span>
+                        Special Instructions
+                    </span>
+
+                    <p>
+
+                        {{ item.work.special_instructions|default:"No special instructions." }}
+
+                    </p>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     REFERENCE IMAGE
+                ================================================== -->
+
+                {% if item.work.reference_image %}
+
+                <div class="media-section">
+
+                    <h3>
+                        Reference Image
+                    </h3>
+
+
+                    <div class="reference-image-card">
+
+                        <img src="{{ item.work.reference_image.url }}"
+                             alt="Reference Image"
+                             onclick="openImage('{{ item.work.reference_image.url }}')">
+
+
+                        <div class="image-overlay">
+
+                            <i class="bi bi-eye"></i>
+
+                            Click to view
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+
+            </section>
+
+
+
+            <!-- =================================================
+                 PRODUCTION TIMELINE
+            ================================================== -->
+
+            <section class="section-card inner-section">
+
+
+                <div class="section-heading">
+
+                    <div class="heading-icon">
+
+                        <i class="bi bi-diagram-3"></i>
+
+                    </div>
+
+
+                    <div>
+
+                        <h2>
+                            Production Timeline
+                        </h2>
+
+                        <p>
+                            Track the production journey
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+                {% if item.progress_history %}
+
+
+                <div class="timeline">
+
+
+                    {% for update in item.progress_history reversed %}
+
+
+                    <!-- TIMELINE ITEM -->
+
+                    <div class="timeline-item">
+
+
+                        <div class="timeline-marker">
+
+                            <i class="bi bi-circle-fill"></i>
+
+                        </div>
+
+
+                        <div class="timeline-content">
+
+
+                            <!-- DATE -->
+
+                            <div class="timeline-date">
+
+                                {{ update.updated_at|date:"d M Y • h:i A" }}
+
+                            </div>
+
+
+
+                            <!-- TITLE -->
+
+                            <h3>
+
+                                {{ update.current_stage|default:"PROGRESS UPDATED" }}
+
+                            </h3>
+
+
+
+                            <!-- PROGRESS -->
+
+                            <div class="timeline-progress">
+
+                                {{ update.progress }}%
+
+                            </div>
+
+
+
+                            <!-- STAGE -->
+
+                            <div class="timeline-stage">
+
+                                Stage:
+
+                                <strong>
+
+                                    {{ update.current_stage|default:"-" }}
+
+                                </strong>
+
+                            </div>
+
+
+
+                            <!-- NOTE -->
+
+                            {% if update.progress_note %}
+
+                            <p>
+
+                                "{{ update.progress_note }}"
+
+                            </p>
+
+                            {% endif %}
+
+
+                        </div>
+
+
+                    </div>
+
+
+                    {% endfor %}
+
+
+
+                    <!-- =================================================
+                         CURRENT STATUS
+                    ================================================== -->
+
+                    {% if item.latest_progress %}
+
+
+                    <div class="timeline-item current-item">
+
+
+                        <div class="timeline-marker current">
+
+                            <i class="bi bi-circle-fill"></i>
+
+                        </div>
+
+
+                        <div class="timeline-content">
+
+
+                            <div class="timeline-date">
+
+                                CURRENT
+
+                            </div>
+
+
+                            <h3>
+
+                                WORK IN PROGRESS
+
+                            </h3>
+
+
+                            <div class="current-progress">
+
+                                {{ item.latest_progress.progress }}%
+
+                            </div>
+
+
+                        </div>
+
+
+                    </div>
+
+
+                    {% endif %}
+
+
+                </div>
+
+
+                {% else %}
+
+
+                <div class="empty-box">
+
+                    <i class="bi bi-clock-history"></i>
+
+                    <br>
+
+                    No progress updates available yet.
+
+                </div>
+
+
+                {% endif %}
+
+
+            </section>
+
+
+
+            <!-- =================================================
+                 PROGRESS UPDATE HISTORY
+            ================================================== -->
+
+            <section class="section-card inner-section">
+
+
+                <div class="section-heading">
+
+                    <div class="heading-icon">
+
+                        <i class="bi bi-clock-history"></i>
+
+                    </div>
+
+
+                    <div>
+
+                        <h2>
+                            Progress Update History
+                        </h2>
+
+                        <p>
+                            Click an update to view complete details
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+                {% if item.progress_history %}
+
+
+                <div class="table-wrapper">
+
+
+                    <table class="history-table">
+
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    DATE & TIME
+                                </th>
+
+                                <th>
+                                    PROGRESS
+                                </th>
+
+                                <th>
+                                    STAGE
+                                </th>
+
+                                <th>
+                                    UPDATED BY
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+
+                        <tbody>
+
+
+                            {% for update in item.progress_history reversed %}
+
+
+                            <tr class="history-row"
+
+                                data-progress="{{ update.progress }}"
+
+                                data-stage="{{ update.current_stage|default:'-' }}"
+
+                                data-note="{{ update.progress_note|default:'No note' }}"
+
+                                data-worker="{{ update.worker.name|default:'Worker' }}"
+
+                                data-updated="{{ update.updated_at|date:'d M Y • h:i A' }}">
+
+
+                                <!-- DATE -->
+
+                                <td>
+
+                                    {{ update.updated_at|date:"d M Y • h:i A" }}
+
+                                </td>
+
+
+
+                                <!-- PROGRESS -->
+
+                                <td>
+
+                                    <span class="percentage-badge">
+
+                                        {{ update.progress }}%
+
+                                    </span>
+
+                                </td>
+
+
+
+                                <!-- STAGE -->
+
+                                <td>
+
+                                    {{ update.current_stage|default:"-" }}
+
+                                </td>
+
+
+
+                                <!-- WORKER -->
+
+                                <td>
+
+                                    {{ update.worker.name|default:"Worker" }}
+
+                                </td>
+
+
+                            </tr>
+
+
+                            {% endfor %}
+
+
+                        </tbody>
+
+
+                    </table>
+
+
+                </div>
+
+
+                {% else %}
+
+
+                <div class="empty-box">
+
+                    <i class="bi bi-clock"></i>
+
+                    <br>
+
+                    No progress history available.
+
+                </div>
+
+
+                {% endif %}
+
+
+            </section>
+
+
+
+            <!-- =================================================
+                 UPDATE DETAILS
+        ================================================= -->
+
+<section class="section-card inner-section update-details"
+         id="updateDetails">
+
+    <div class="section-heading">
+
+        <div class="heading-icon">
+            <i class="bi bi-info-circle"></i>
+        </div>
+
+        <div>
+
+            <h2>
+                Update Details
+            </h2>
+
+            <p>
+                Latest progress update
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         UPDATE INFORMATION
+    ================================================= -->
+
+    <div class="update-info-grid">
+
+
+        <!-- PROGRESS -->
+
+        <div>
+
+            <span>
+                Progress
+            </span>
+
+            <strong id="detailProgress">
+                   {% if latest_progress %}
+                    {{ latest_progress.progress }}%
+                {% else %}
+                    -
+                {% endif %}
+
+            </strong>
+
+        </div>
+
+
+        <!-- CURRENT STAGE -->
+
+        <div>
+
+            <span>
+                Current Stage
+            </span>
+
+            <strong id="detailStage">
+
+               
+                {% if latest_progress %}
+                    {{ latest_progress.current_stage|default:"-" }}
+                {% else %}
+                    -
+                {% endif %}
+
+            </strong>
+
+        </div>
+
+
+        <!-- UPDATED BY -->
+
+        <div>
+
+            <span>
+                Updated By
+            </span>
+
+            <strong id="detailWorker">
+
+              
+                {% if latest_progress %}
+                    {{ latest_progress.worker.name|default:"-" }}
+                {% else %}
+                    -
+                {% endif %}
+
+            </strong>
+
+        </div>
+
+
+        <!-- UPDATED ON -->
+
+        <div>
+
+            <span>
+                Updated On
+            </span>
+
+            <strong id="detailUpdated">
+
+                
+                {% if latest_progress %}
+                    {{ latest_progress.updated_at|date:"d M Y, h:i A" }}
+                {% else %}
+                    -
+                {% endif %}
+
+            </strong>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =================================================
+         PROGRESS NOTE
+    ================================================= -->
+
+    <div class="progress-note-box">
+
+        <span>
+            PROGRESS NOTE
+        </span>
+
+           
+        {% if latest_progress %}
+
+            <p id="detailNote">
+                {{ latest_progress.progress_note|default:"No progress note added." }}
+            </p>
+
+        {% else %}
+
+            <p id="detailNote">
+                No progress updates available.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+</section>
+
+            <!-- =================================================
+                 LATEST MEDIA
+            ================================================== -->
+
+            {% if item.latest_progress %}
+
+
+                {% if item.latest_progress.progress_photo or item.latest_progress.progress_video %}
+
+
+                <section class="section-card inner-section">
+
+
+                    <div class="section-heading">
+
+                        <div class="heading-icon">
+
+                            <i class="bi bi-images"></i>
+
+                        </div>
+
+
+                        <div>
+
+                            <h2>
+                                Uploaded Media
+                            </h2>
+
+                            <p>
+                                Latest progress media
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="media-grid">
+
+
+                        <!-- PROGRESS PHOTO -->
+
+                        {% if item.latest_progress.progress_photo %}
+
+
+                        <div class="media-card">
+
+
+                            <div class="media-title">
+
+                                <i class="bi bi-image"></i>
+
+                                Progress Photo
+
+                            </div>
+
+
+                            <img src="{{ item.latest_progress.progress_photo.url }}"
+
+                                 alt="Progress Photo"
+
+                                 onclick="openImage('{{ item.latest_progress.progress_photo.url }}')">
+
+
+                        </div>
+
+
+                        {% endif %}
+
+
+
+                        <!-- PROGRESS VIDEO -->
+
+                        {% if item.latest_progress.progress_video %}
+
+
+                        <div class="media-card">
+
+
+                            <div class="media-title">
+
+                                <i class="bi bi-camera-video"></i>
+
+                                Progress Video
+
+                            </div>
+
+
+                            <video controls>
+
+                                <source src="{{ item.latest_progress.progress_video.url }}">
+
+                                Your browser does not support video playback.
+
+                            </video>
+
+
+                        </div>
+
+
+                        {% endif %}
+
+
+                    </div>
+
+
+                </section>
+
+
+                {% endif %}
+
+
+            {% endif %}
+
+
+
+            <!-- =================================================
+                 ISSUES / DELAYS
+            ================================================== -->
+
+            <section class="section-card inner-section">
+
+
+                <div class="section-heading">
+
+                    <div class="heading-icon warning-icon">
+
+                        <i class="bi bi-exclamation-triangle"></i>
+
+                    </div>
+
+
+                    <div>
+
+                        <h2>
+                            Issues / Delays
+                        </h2>
+
+                        <p>
+                            Production delay information
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+                {% if item.latest_progress.delay_reason %}
+
+
+                <!-- DELAY -->
+
+                <div class="delay-box">
+
+
+                    <div class="delay-title">
+
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+
+                        DELAY REPORTED
+
+                    </div>
+
+
+                    <div class="delay-details">
+
+
+                        <p>
+
+                            <strong>
+                                Date:
+                            </strong>
+
+                            {{ item.latest_progress.updated_at|date:"d M Y" }}
+
+                        </p>
+
+
+
+                        <p>
+
+                            <strong>
+                                Reason:
+                            </strong>
+
+                            {{ item.latest_progress.delay_reason }}
+
+                        </p>
+
+
+
+                        {% if item.latest_progress.revised_completion_date %}
+
+                        <p>
+
+                            <strong>
+                                Revised Completion:
+                            </strong>
+
+                            {{ item.latest_progress.revised_completion_date|date:"d M Y" }}
+
+                        </p>
+
+                        {% endif %}
+
+
+                    </div>
+
+
+                </div>
+
+
+                {% else %}
+
+
+                <!-- NO ISSUE -->
+
+                <div class="no-issue-box">
+
+                    <span>
+                        <i class="bi bi-check-circle-fill"></i>
+                    </span>
+
+                    NO ISSUES REPORTED
+
+                </div>
+
+
+                {% endif %}
+
+
+            </section>
+
+
+
+            {% endfor %}
+
+
+        {% else %}
+
+
+        <!-- =================================================
+             NO ACTIVE WORK
+        ================================================== -->
+
+        <div class="empty-work">
+
+
+            <div class="empty-icon">
+
+                <i class="bi bi-check-circle"></i>
+
+            </div>
+
+
+            <h2>
+
+                No Work In Progress
+
+            </h2>
+
+
+            <p>
+
+                You currently have no active production orders.
+
+            </p>
+
+
+            <a href="/worker_dashboard/"
+               class="dashboard-btn">
+
+                <i class="bi bi-arrow-left"></i>
+
+                Back to Dashboard
+
+            </a>
+
+
+        </div>
+
+
+        {% endif %}
+
+
+</div>
+
+
+
+<!-- =====================================================
+     IMAGE VIEWER
+====================================================== -->
+
+<div id="imageViewer"
+     class="image-viewer">
+
+
+    <button class="close-viewer"
+            onclick="closeImage()">
+
+        ×
+
+    </button>
+
+
+    <img id="viewerImage"
+         src=""
+         alt="Preview">
+
+
+</div>
+
+
+
+<!-- =====================================================
+     JAVASCRIPT
+====================================================== -->
+
+<script src="{% static 'js/work_in_progress.js' %}"></script>
+
+
+</body>
+
+</html>

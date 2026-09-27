@@ -130,15 +130,24 @@ def preorders(request):
 
 
 def admin_dashboard(request):
+
     orders = customer.objects.all()
+
     total_orders = orders.count()
+
+    # Count preorders/work currently in progress
+    in_progress_orders = assigned_Work.objects.filter(
+        work_status='Work In Progress'
+    ).count()
 
     context = {
         'orders': orders,
         'total_orders': total_orders,
+        'in_progress_orders': in_progress_orders,
     }
 
     return render(request, 'admin_dashboard.html', context)
+
 
 from django.db import transaction
 from django.utils import timezone
@@ -617,32 +626,27 @@ def loginaction(request):
 from django.shortcuts import render, get_object_or_404
 from .models import Workers, assigned_Work
 
-
-
 def worker_dashboard(request):
 
     # =====================================================
-    # GET LOGGED-IN WORKER ID FROM SESSION
+    # GET LOGGED-IN WORKER
     # =====================================================
 
     worker_id = request.session.get("worker_id")
 
     if not worker_id:
-        return render(request, "worker_login.html")
-
-
-    # =====================================================
-    # GET LOGGED-IN WORKER
-    # =====================================================
+        return render(
+            request,
+            "worker_login.html"
+        )
 
     worker = get_object_or_404(
         Workers,
         id=worker_id
     )
 
-
     # =====================================================
-    # TOTAL ORDERS ASSIGNED TO THIS WORKER
+    # TOTAL ASSIGNED ORDERS
     # =====================================================
 
     total_orders = assigned_Work.objects.filter(
@@ -651,34 +655,28 @@ def worker_dashboard(request):
         work_status="Cancelled"
     ).count()
 
-
     # =====================================================
     # PENDING ORDERS
-    # Orders waiting for worker acceptance
     # =====================================================
 
     pending_orders = assigned_Work.objects.filter(
-    worker=worker,
-    work_status__in=[
-        "Accepted by Worker",
-        "Work Started",
-        "In Progress",
-        "Quality Checking",
-        "Work Completed",
-        "Ready for Delivery",
-        ]
-     ).count()
+        worker=worker,
+        work_status="Assigned"
+    ).count()
 
     # =====================================================
     # IN PROGRESS
-    # Orders accepted by worker
     # =====================================================
 
     in_progress_orders = assigned_Work.objects.filter(
         worker=worker,
-        work_status="In Progress"
+        work_status__in=[
+            "Accepted by Worker",
+            "Work Started",
+            "Work In Progress",
+            "In Progress"
+        ]
     ).count()
-
 
     # =====================================================
     # COMPLETED ORDERS
@@ -693,15 +691,18 @@ def worker_dashboard(request):
         ]
     ).count()
 
-
     # =====================================================
     # CURRENT WORK
-    # Only accepted work is considered current work
     # =====================================================
 
     current_work = assigned_Work.objects.filter(
         worker=worker,
-        work_status="Accepted by Worker"
+        work_status__in=[
+            "Accepted by Worker",
+            "Work Started",
+            "Work In Progress",
+            "In Progress"
+        ]
     ).select_related(
         "customer",
         "worker"
@@ -709,10 +710,54 @@ def worker_dashboard(request):
         "-assigned_date"
     ).first()
 
+    # =====================================================
+    # DEFAULT CURRENT PROGRESS VALUES
+    # =====================================================
+
+    current_progress = 0
+    current_stage = "Work In Progress"
+    current_due_date = None
+
+    # =====================================================
+    # GET LATEST PROGRESS UPDATE
+    # =====================================================
+
+    if current_work:
+
+        latest_progress = WorkerProgressDetails.objects.filter(
+            assigned_work=current_work
+        ).order_by(
+            "-updated_at"
+        ).first()
+
+        if latest_progress:
+
+            current_progress = latest_progress.progress
+
+            current_stage = (
+                latest_progress.current_stage
+                or "Work In Progress"
+            )
+
+            # Revised date has priority
+            if latest_progress.revised_completion_date:
+
+                current_due_date = (
+                    latest_progress.revised_completion_date
+                )
+
+    # =====================================================
+    # IF NO REVISED DATE, USE ASSIGNED WORK DATE
+    # =====================================================
+
+    if current_work and not current_due_date:
+
+        current_due_date = (
+            current_work.expected_completion_date
+        )
 
     # =====================================================
     # WORK REQUIRING ACTION
-    # Orders waiting for worker acceptance
     # =====================================================
 
     action_orders = assigned_Work.objects.filter(
@@ -724,7 +769,6 @@ def worker_dashboard(request):
     ).order_by(
         "expected_completion_date"
     )
-
 
     # =====================================================
     # UPCOMING DEADLINES
@@ -740,11 +784,11 @@ def worker_dashboard(request):
             "Cancelled"
         ]
     ).select_related(
-        "customer"
+        "customer",
+        "worker"
     ).order_by(
         "expected_completion_date"
     )[:5]
-
 
     # =====================================================
     # CONTEXT
@@ -752,7 +796,6 @@ def worker_dashboard(request):
 
     context = {
 
-        # Worker information
         "worker": worker,
 
         # Statistics
@@ -761,12 +804,24 @@ def worker_dashboard(request):
         "in_progress_orders": in_progress_orders,
         "completed_orders": completed_orders,
 
-        # Work
+        # Current Work
         "current_work": current_work,
+
+        # Latest Progress
+        "current_progress": current_progress,
+        "current_stage": current_stage,
+        "current_due_date": current_due_date,
+
+        # Action Orders
         "action_orders": action_orders,
+
+        # Upcoming Deadlines
         "upcoming_deadlines": upcoming_deadlines,
     }
 
+    # =====================================================
+    # RENDER
+    # =====================================================
 
     return render(
         request,
@@ -805,15 +860,15 @@ def neworders(request, id):
 
 from django.shortcuts import redirect, get_object_or_404
 
-def accept_order(request, id):
+#def accept_order(request, id):
 
-    work = get_object_or_404(assigned_Work, id=id)
+   # work = get_object_or_404(assigned_Work, id=id)
 
-    work.work_status = 'In Progress'
+    #work.work_status = 'In Progress'
 
-    work.save()
+    #work.save()
 
-    return redirect('/worker_dashboard/')
+   # return redirect('/worker_dashboard/')
 
 def completed_orders(request, id):
 
@@ -1125,7 +1180,6 @@ def delete_worker(request, id):
 
 def order_details(request, order_id):
 
-    # Customer details
     order = customer.objects.get(order_id=order_id)
 
     current_status = OrderStatus.objects.filter(
@@ -1136,22 +1190,275 @@ def order_details(request, order_id):
         order=order
     ).order_by('updated_at')
 
-      # assigned Worker
-    #assignment = assigned_Work.objects.filter(
-        #preorder=order
-   # ).select_related('worker').first()
-    #worker = assignment.worker if assignment else None
+    assignment = assigned_Work.objects.filter(
+        customer=order
+    ).select_related('worker').first()
 
+    worker = assignment.worker if assignment else None
+
+    # Status progression
+    status_steps = {
+        "Prebooking Received": 0,
+        "Assigned": 1,
+        "Accepted": 2,
+        "Work Started": 3,
+        "Quality Check": 4,
+        "Ready": 5,
+        "Delivered": 6,
+    }
+
+    current_step = 0
+
+    if current_status:
+        current_step = status_steps.get(
+            current_status.status,
+            0
+        )
 
     context = {
         "order": order,
         "current_status": current_status,
         "timeline": timeline,
-        #"assignment":assignment
+        "assignment": assignment,
+        "worker": worker,
+        "current_step": current_step,
     }
 
     return render(request, "order_details.html", context)
 
+from django.db.models import Q, OuterRef, Subquery
+
+
+from django.shortcuts import render
+from django.db.models import Q
+
+
+def trackorder(request):
+
+    # =====================================================
+    # GET ASSIGNED ORDERS
+    # =====================================================
+
+    orders = list(
+        assigned_Work.objects.select_related(
+            "customer",
+            "worker"
+        ).all().order_by("-assigned_date")
+    )
+
+
+    # =====================================================
+    # GET LATEST ORDER STATUS
+    # =====================================================
+
+    for item in orders:
+
+        # Get the order ID from customer
+        order_id = item.customer.order_id
+
+        # IMPORTANT:
+        # OrderStatus.order is storing the order ID
+        latest_status = (
+            OrderStatus.objects
+            .filter(order=str(order_id))
+            .order_by("-updated_at")
+            .first()
+        )
+
+        if latest_status:
+
+            item.latest_order_status = latest_status.status
+            item.latest_status_date = latest_status.updated_at
+
+        else:
+
+            # If no OrderStatus exists,
+            # use assigned_Work status as fallback
+            item.latest_order_status = item.work_status
+            item.latest_status_date = item.assigned_date
+
+
+        # =================================================
+        # PROGRESS STEP
+        # =================================================
+
+        status = item.latest_order_status
+
+        status_steps = {
+
+            "Assigned": 1,
+
+            "Accepted": 2,
+            "Accepted by Worker": 2,
+
+            "Fabric Send": 2,
+            "Fabric Collected": 2,
+
+            "Work Started": 3,
+            "In Progress": 3,
+            "Work In Progress": 3,
+
+            "Quality Check": 4,
+            "Quality Checking": 4,
+
+            "Ready": 5,
+            "Ready for Delivery": 5,
+
+            "Delivered": 6,
+
+            "Work Completed": 5,
+
+            "On Hold": 3,
+            "Returned for Rework": 3,
+
+            "Cancelled": 0,
+        }
+
+        item.progress_step = status_steps.get(status, 1)
+
+
+    # =====================================================
+    # SEARCH
+    # =====================================================
+
+    search = request.GET.get("search", "").strip()
+
+    if search:
+
+        orders = [
+            item for item in orders
+            if (
+                search.lower() in str(item.customer.order_id).lower()
+                or search.lower() in str(item.customer.customer_name).lower()
+                or search.lower() in str(item.customer.product_code).lower()
+                or search.lower() in str(item.worker.name).lower()
+                or search.lower() in str(item.worker.personal_id).lower()
+            )
+        ]
+
+
+    # =====================================================
+    # STATUS FILTER
+    # =====================================================
+
+    status = request.GET.get("status", "").strip()
+
+    if status:
+
+        orders = [
+            item for item in orders
+            if item.latest_order_status == status
+        ]
+
+
+    # =====================================================
+    # PRIORITY FILTER
+    # =====================================================
+
+    priority = request.GET.get("priority", "").strip()
+
+    if priority:
+
+        orders = [
+            item for item in orders
+            if item.priority == priority
+        ]
+
+
+    # =====================================================
+    # STATISTICS
+    # =====================================================
+
+    total_orders = len(orders)
+
+
+    active_statuses = [
+        "Assigned",
+        "Accepted",
+        "Accepted by Worker",
+        "Fabric Send",
+        "Fabric Collected",
+        "Work Started",
+        "In Progress",
+        "Work In Progress",
+        "Quality Check",
+        "Quality Checking",
+        "On Hold",
+        "Returned for Rework",
+    ]
+
+
+    completed_statuses = [
+        "Work Completed",
+        "Ready",
+        "Ready for Delivery",
+        "Delivered",
+    ]
+
+
+    pending_statuses = [
+        "Assigned",
+        "Accepted",
+        "Accepted by Worker",
+        "Fabric Collected",
+    ]
+
+
+    active_orders = sum(
+        1 for item in orders
+        if item.latest_order_status in active_statuses
+    )
+
+
+    completed_orders = sum(
+        1 for item in orders
+        if item.latest_order_status in completed_statuses
+    )
+
+
+    pending_orders = sum(
+        1 for item in orders
+        if item.latest_order_status in pending_statuses
+    )
+
+
+    high_priority_orders = sum(
+        1 for item in orders
+        if item.priority == "High"
+    )
+
+
+    # =====================================================
+    # CONTEXT
+    # =====================================================
+
+    context = {
+
+        "orders": orders,
+
+        "total_orders": total_orders,
+
+        "active_orders": active_orders,
+
+        "completed_orders": completed_orders,
+
+        "pending_orders": pending_orders,
+
+        "high_priority_orders": high_priority_orders,
+
+        "search": search,
+
+        "status": status,
+
+        "priority": priority,
+    }
+
+
+    return render(
+        request,
+        "trackorder.html",
+        context
+    )
 from django.shortcuts import render, get_object_or_404
 from .models import Workers, assigned_Work
 
@@ -1494,38 +1801,63 @@ def assign_fabric_form(request, id):
 def calender(request):
 
     return render(request,"calender.html")
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+
+# Make sure these are imported from your models
+from .models import Workers, assigned_Work, OrderStatus
+
 
 def my_orderss(request):
 
-    # Get logged-in worker ID from session
-    worker_id = request.session.get('worker_id')
+    # =====================================================
+    # GET LOGGED-IN WORKER ID
+    # =====================================================
 
-    # If worker is not logged in
+    worker_id = request.session.get("worker_id")
+
     if not worker_id:
-        return redirect('/login/')
+        return redirect("/login/")
 
-    # Get worker
+
+    # =====================================================
+    # GET LOGGED-IN WORKER
+    # =====================================================
+
     worker = get_object_or_404(
         Workers,
         id=worker_id
     )
 
-    # Get only orders assigned to this worker
+
+    # =====================================================
+    # SHOW ONLY NEWLY ASSIGNED PREORDERS
+    # =====================================================
+
     assigned_works = assigned_Work.objects.filter(
-        worker=worker
+        worker=worker,
+        work_status="Assigned"
     ).select_related(
-        'customer',
-        'worker'
-    ).order_by('-assigned_date')
+        "customer",
+        "worker"
+    ).order_by(
+        "-assigned_date"
+    )
+
+
+    # =====================================================
+    # CONTEXT
+    # =====================================================
 
     context = {
-        'worker': worker,
-        'assigned_works': assigned_works,
+        "worker": worker,
+        "assigned_works": assigned_works,
     }
+
 
     return render(
         request,
-        'my_orderss.html',
+        "my_orderss.html",
         context
     )
 
@@ -1567,85 +1899,48 @@ def accept_order(request, id):
     return redirect('my_orderss')
 
 
-def accept_order(request, id):
 
-    if request.method == "POST":
 
-        # Get the assigned work
-        work = get_object_or_404(
-            assigned_Work,
-            id=id
-        )
-
-        # Change assigned work status
-        work.work_status = "Accepted by Worker"
-        work.save()
-
-        # Change the customer order status
-        order_status = OrderStatus.objects.filter(
-            order=work.customer
-        ).order_by("-updated_at").first()
-
-        if order_status:
-            order_status.status = "Worker Accepted"
-            order_status.save()
-
-        else:
-            # If no OrderStatus exists, create one
-            OrderStatus.objects.create(
-                order=work.customer,
-                status="Worker Accepted"
-            )
-
-        messages.success(
-            request,
-            f"Order {work.customer.order_id} accepted successfully."
-        )
-
-        return redirect("my_orderss")
-
-    return redirect("my_orderss")
 def pendingw(request):
 
-    # Get logged-in worker
+    # -----------------------------------------
+    # GET LOGGED-IN WORKER
+    # -----------------------------------------
+
     worker_id = request.session.get("worker_id")
 
-    # If worker is not logged in
     if not worker_id:
         return render(request, "worker_login.html")
 
-    # Get worker
+
+    # -----------------------------------------
+    # GET WORKER
+    # -----------------------------------------
+
     worker = get_object_or_404(
         Workers,
         id=worker_id
     )
 
-    # -----------------------------------------
-    # PENDING / ACTIVE WORK STATUSES
-    # -----------------------------------------
-
-    pending_statuses = [
-        "Accepted by Worker",
-        "Work Started",
-        "In Progress",
-        "Quality Checking",
-        "Work Completed",
-        "Ready for Delivery",
-    ]
 
     # -----------------------------------------
-    # GET PENDING ORDERS FOR THIS WORKER
+    # PENDING WORK
+    #
+    # Only show orders where:
+    # Worker accepted the order
+    # BUT work has not started yet
     # -----------------------------------------
 
     pending_orders = assigned_Work.objects.filter(
         worker=worker,
-        work_status__in=pending_statuses
+        work_status="Work Started"
     ).select_related(
         "worker",
         "customer"
     ).order_by(
         "-assigned_date"
     )
+
 
     # -----------------------------------------
     # CONTEXT
@@ -1656,8 +1951,1629 @@ def pendingw(request):
         "pending_orders": pending_orders,
     }
 
+
     return render(
         request,
         "pendingw.html",
+        context
+    )
+
+
+def confirm_fabric_received(request, id):
+
+    work = get_object_or_404(
+        assigned_Work,
+        id=id
+    )
+
+    # Only accepted orders can confirm fabric received
+    if work.work_status != "Accepted by Worker":
+
+        messages.warning(
+            request,
+            "This order is not ready for fabric confirmation."
+        )
+
+        return redirect("pendingw")
+
+    # -------------------------------------------------
+    # UPDATE ORDERSTATUS ONLY
+    # -------------------------------------------------
+
+    order_status = OrderStatus.objects.filter(
+        order=work.customer
+    ).order_by("-updated_at").first()
+
+    if order_status:
+
+        order_status.status = "Fabric Received"
+
+        order_status.remarks = (
+            "Fabric received by worker."
+        )
+
+        order_status.save()
+
+    else:
+
+        OrderStatus.objects.create(
+            order=work.customer,
+            status="Fabric Received",
+            remarks="Fabric received by worker."
+        )
+
+    messages.success(
+        request,
+        "Fabric received successfully."
+    )
+
+    # Open Start Work page
+    return redirect(
+        "start_work",
+        id=work.id
+    )
+
+from django.shortcuts import get_object_or_404, render, redirect
+from django.contrib import messages
+
+from .models import (
+    assigned_Work,
+    OrderStatus,
+    WorkStartDetails
+)
+
+
+def start_work(request, id):
+
+    # =====================================================
+    # GET THE ASSIGNED WORK
+    # =====================================================
+
+    work = get_object_or_404(
+        assigned_Work,
+        id=id
+    )
+
+    worker = work.worker
+
+    # =====================================================
+    # GET REQUEST
+    # =====================================================
+
+    if request.method == "GET":
+
+        # Check latest OrderStatus
+        order_status = OrderStatus.objects.filter(
+            order=work.customer
+        ).order_by("-updated_at").first()
+
+        # Worker can start only after fabric is received
+        if not order_status or order_status.status != "Fabric Received":
+
+            messages.warning(
+                request,
+                "Fabric must be received before starting work."
+            )
+
+            return redirect("pendingw")
+
+        context = {
+            "work": work,
+            "worker": worker,
+        }
+
+        return render(
+            request,
+            "start_work.html",
+            context
+        )
+
+    # =====================================================
+    # POST REQUEST
+    # =====================================================
+
+    if request.method == "POST":
+
+        start_date = request.POST.get("start_date")
+        start_time = request.POST.get("start_time")
+
+        estimated_date = request.POST.get("estimated_date")
+        estimated_time = request.POST.get("estimated_time")
+
+        # =================================================
+        # VALIDATION
+        # =================================================
+
+        if not start_date or not start_time:
+
+            messages.error(
+                request,
+                "Please enter the work start date and time."
+            )
+
+            return render(
+                request,
+                "start_work.html",
+                {
+                    "work": work,
+                    "worker": worker,
+                }
+            )
+
+        if not estimated_date or not estimated_time:
+
+            messages.error(
+                request,
+                "Please enter the estimated finishing date and time."
+            )
+
+            return render(
+                request,
+                "start_work.html",
+                {
+                    "work": work,
+                    "worker": worker,
+                }
+            )
+
+        # =================================================
+        # 1. SAVE WORK START DETAILS
+        # =================================================
+
+        WorkStartDetails.objects.update_or_create(
+
+            assigned_work=work,
+
+            defaults={
+
+                "order": work.customer,
+
+                "worker": worker,
+
+                "worker_name": worker.name,
+
+                "work_started_date": start_date,
+
+                "work_started_time": start_time,
+
+                "estimated_finishing_date": estimated_date,
+
+                "estimated_finishing_time": estimated_time,
+
+            }
+        )
+
+        # =================================================
+        # 2. UPDATE ASSIGNED WORK STATUS
+        # =================================================
+
+        work.work_status = "Work Started"
+
+        work.save()
+
+        # =================================================
+        # 3. UPDATE ORDER STATUS
+        # =================================================
+
+        order_status = OrderStatus.objects.filter(
+            order=work.customer
+        ).order_by("-updated_at").first()
+
+        if order_status:
+
+            order_status.status = "Work Started"
+
+            order_status.remarks = (
+                f"Work started by {worker.name}. "
+                f"Start: {start_date} {start_time}. "
+                f"Estimated completion: "
+                f"{estimated_date} {estimated_time}."
+            )
+
+            order_status.save()
+
+        else:
+
+            OrderStatus.objects.create(
+
+                order=work.customer,
+
+                status="Work Started",
+
+                remarks=(
+                    f"Work started by {worker.name}. "
+                    f"Start: {start_date} {start_time}. "
+                    f"Estimated completion: "
+                    f"{estimated_date} {estimated_time}."
+                )
+            )
+
+        # =================================================
+        # SUCCESS MESSAGE
+        # =================================================
+
+        messages.success(
+            request,
+            "Work started successfully."
+        )
+
+        return redirect(
+            "worker_dashboard"
+        )
+
+    return redirect("pendingw")
+
+from django.shortcuts import render, redirect, get_object_or_404
+
+from .models import (
+    Workers,
+    assigned_Work,
+    WorkStartDetails,
+    WorkerProgressDetails,
+    
+)
+
+
+def work_in_progress(request, id):
+
+    # =====================================================
+    # GET LOGGED-IN WORKER
+    # =====================================================
+
+    worker_id = request.session.get("worker_id")
+
+    if not worker_id:
+        return redirect("/login/")
+
+
+    # =====================================================
+    # GET WORKER
+    # =====================================================
+
+    worker = get_object_or_404(
+        Workers,
+        id=worker_id
+    )
+
+
+    # =====================================================
+    # GET ASSIGNED WORK
+    # =====================================================
+
+    work = get_object_or_404(
+        assigned_Work.objects.select_related(
+            "customer",
+            "worker"
+        ),
+        id=id,
+        worker=worker
+    )
+
+
+    # =====================================================
+    # START WORK DETAILS
+    # =====================================================
+
+    start_details = (
+        WorkStartDetails.objects
+        .filter(
+            order=work.customer,
+            worker=worker
+        )
+        .order_by("-id")
+        .first()
+    )
+
+
+    # =====================================================
+    # PROGRESS UPDATES
+    # =====================================================
+
+    progress_updates = (
+        WorkerProgressDetails.objects
+        .filter(
+            assigned_work=work
+        )
+        .select_related(
+            "worker",
+            "order"
+        )
+        .order_by(
+            "-updated_at"
+        )
+    )
+
+
+    # =====================================================
+    # LATEST PROGRESS UPDATE
+    # =====================================================
+
+    latest_progress = progress_updates.first()
+
+
+   
+
+    # =====================================================
+    # CONTEXT
+    # =====================================================
+
+    context = {
+
+        "worker": worker,
+
+        "work": work,
+
+        "start_details": start_details,
+
+        "progress_updates": progress_updates,
+
+        "latest_progress": latest_progress,
+
+        
+    }
+
+
+    # =====================================================
+    # RENDER
+    # =====================================================
+
+    return render(
+        request,
+        "work_in_progress.html",
+        context
+    )
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.db import transaction
+
+from .models import (
+    Workers,
+    assigned_Work,
+    OrderStatus,
+    WorkerProgressDetails
+)
+
+
+def update_progress(request, id):
+
+    # =====================================================
+    # GET LOGGED-IN WORKER
+    # =====================================================
+
+    worker_id = request.session.get("worker_id")
+
+    if not worker_id:
+        return redirect("/login/")
+
+
+    # =====================================================
+    # GET WORKER
+    # =====================================================
+
+    worker = get_object_or_404(
+        Workers,
+        id=worker_id
+    )
+
+
+    # =====================================================
+    # GET ASSIGNED WORK
+    # =====================================================
+
+    work = get_object_or_404(
+        assigned_Work.objects.select_related(
+            "customer",
+            "worker"
+        ),
+        id=id,
+        worker=worker
+    )
+
+
+    # =====================================================
+    # CHECK WORK STATUS
+    # =====================================================
+
+    if work.work_status not in [
+        "Work Started",
+        "In Progress"
+    ]:
+
+        messages.warning(
+            request,
+            "This work cannot be updated."
+        )
+
+        return redirect("worker_dashboard")
+
+
+    # =====================================================
+    # CURRENT ORDER STATUS
+    # =====================================================
+
+    current_order_status = (
+        OrderStatus.objects
+        .filter(
+            order=work.customer
+        )
+        .order_by(
+            "-updated_at"
+        )
+        .first()
+    )
+
+
+    # =====================================================
+    # PROGRESS HISTORY
+    # =====================================================
+
+    progress_history = (
+        WorkerProgressDetails.objects
+        .filter(
+            assigned_work=work
+        )
+        .select_related(
+            "worker",
+            "order"
+        )
+        .order_by(
+            "-updated_at"
+        )
+    )
+
+
+    # =====================================================
+    # LATEST PROGRESS
+    # =====================================================
+
+    latest_progress = progress_history.first()
+
+
+    # =====================================================
+    # POST
+    # =====================================================
+
+    if request.method == "POST":
+
+        progress_percentage = request.POST.get(
+            "progress_percentage"
+        )
+
+        current_stage = request.POST.get(
+            "current_stage"
+        )
+
+        progress_note = request.POST.get(
+            "progress_note",
+            ""
+        ).strip()
+
+        revised_completion_date = request.POST.get(
+            "revised_completion_date"
+        )
+
+        delay_reason = request.POST.get(
+            "delay_reason",
+            ""
+        ).strip()
+
+        progress_photo = request.FILES.get(
+            "progress_photo"
+        )
+
+        progress_video = request.FILES.get(
+            "progress_video"
+        )
+
+
+        # =================================================
+        # VALIDATE PROGRESS
+        # =================================================
+
+        if not progress_percentage:
+
+            messages.error(
+                request,
+                "Please enter progress percentage."
+            )
+
+            return redirect(
+                "update_progress",
+                id=work.id
+            )
+
+
+        try:
+
+            progress_percentage = int(
+                progress_percentage
+            )
+
+        except (ValueError, TypeError):
+
+            messages.error(
+                request,
+                "Invalid progress percentage."
+            )
+
+            return redirect(
+                "update_progress",
+                id=work.id
+            )
+
+
+        if not 0 <= progress_percentage <= 100:
+
+            messages.error(
+                request,
+                "Progress must be between 0 and 100."
+            )
+
+            return redirect(
+                "update_progress",
+                id=work.id
+            )
+
+
+        # =================================================
+        # SAVE
+        # =================================================
+
+        with transaction.atomic():
+
+            # ---------------------------------------------
+            # CREATE PROGRESS UPDATE
+            # ---------------------------------------------
+
+            WorkerProgressDetails.objects.create(
+
+                assigned_work=work,
+
+                order=work.customer,
+
+                worker=worker,
+
+                progress=progress_percentage,
+
+                current_stage=current_stage,
+
+                progress_note=progress_note,
+
+                progress_photo=progress_photo,
+
+                progress_video=progress_video,
+
+                revised_completion_date=(
+                    revised_completion_date
+                    if revised_completion_date
+                    else None
+                ),
+
+                delay_reason=delay_reason
+
+            )
+
+
+            # ---------------------------------------------
+            # UPDATE ASSIGNED WORK STATUS
+            # ---------------------------------------------
+
+            if progress_percentage >= 100:
+
+                work.work_status = "Work Completed"
+
+            else:
+
+                work.work_status = "In Progress"
+
+
+            work.save(
+                update_fields=[
+                    "work_status"
+                ]
+            )
+
+
+            # ---------------------------------------------
+            # ORDER STATUS
+            # ---------------------------------------------
+
+            order_status = (
+                OrderStatus.objects
+                .filter(
+                    order=work.customer
+                )
+                .order_by(
+                    "-updated_at"
+                )
+                .first()
+            )
+
+
+            # ---------------------------------------------
+            # REMARK
+            # ---------------------------------------------
+
+            worker_name = getattr(
+                worker,
+                "name",
+                "Worker"
+            )
+
+
+            remarks_text = (
+                f"Work progress updated to "
+                f"{progress_percentage}%. "
+                f"Stage: "
+                f"{current_stage or 'Not specified'}. "
+                f"Updated by {worker_name}."
+            )
+
+
+            if progress_note:
+
+                remarks_text += (
+                    f" Note: {progress_note}."
+                )
+
+
+            if delay_reason:
+
+                remarks_text += (
+                    f" Delay Reason: {delay_reason}."
+                )
+
+
+            # ---------------------------------------------
+            # UPDATE ORDER STATUS
+            # ---------------------------------------------
+
+            if order_status:
+
+                order_status.status = "Work In Progress"
+
+                order_status.remarks = remarks_text
+
+                order_status.save()
+
+            else:
+
+                OrderStatus.objects.create(
+
+                    order=work.customer,
+
+                    status="Work In Progress",
+
+                    remarks=remarks_text
+
+                )
+
+
+        messages.success(
+            request,
+            "Work progress saved successfully."
+        )
+
+
+        return redirect(
+            "update_progress",
+            id=work.id
+        )
+
+
+    # =====================================================
+    # GET PAGE
+    # =====================================================
+
+    context = {
+
+        "work": work,
+
+        "worker": worker,
+
+        "current_order_status":
+            current_order_status,
+
+        "progress_history":
+            progress_history,
+
+        "latest_progress":
+            latest_progress,
+
+        # IMPORTANT
+        "selected_update":
+            latest_progress,
+
+    }
+
+
+    return render(
+        request,
+        "update_progress.html",
+        context
+    )
+
+
+from django.shortcuts import render, redirect, get_object_or_404
+
+from .models import (
+    Workers,
+    assigned_Work,
+    WorkerProgressDetails,
+    OrderStatus
+)
+
+
+def work_in_progress(request):
+
+    # =====================================================
+    # GET LOGGED-IN WORKER
+    # =====================================================
+
+    worker_id = request.session.get("worker_id")
+
+    if not worker_id:
+        return redirect("/login/")
+
+
+    # =====================================================
+    # GET WORKER
+    # =====================================================
+
+    worker = get_object_or_404(
+        Workers,
+        id=worker_id
+    )
+
+
+    # =====================================================
+    # GET ALL WORK IN PROGRESS ORDERS
+    # FOR THIS WORKER
+    # =====================================================
+
+    works = assigned_Work.objects.filter(
+        worker=worker,
+        work_status="Work In Progress"
+    ).select_related(
+        "worker",
+        "customer"
+    ).order_by(
+        "-assigned_date"
+    )
+
+
+    # =====================================================
+    # ADD DETAILS FOR EACH WORK
+    # =====================================================
+
+    work_data = []
+
+
+    for work in works:
+
+        # -------------------------------------------------
+        # ALL PROGRESS UPDATES
+        # -------------------------------------------------
+
+        progress_history = WorkerProgressDetails.objects.filter(
+            assigned_work=work
+        ).order_by(
+            "updated_at"
+        )
+
+
+        # -------------------------------------------------
+        # LATEST PROGRESS
+        # -------------------------------------------------
+
+        latest_progress = progress_history.order_by(
+            "-updated_at"
+        ).first()
+
+
+        # -------------------------------------------------
+        # ORDER STATUS
+        # -------------------------------------------------
+
+        order_status = OrderStatus.objects.filter(
+            order=work.customer
+        ).order_by(
+            "-updated_at"
+        ).first()
+
+
+        # -------------------------------------------------
+        # ADD EVERYTHING
+        # -------------------------------------------------
+
+        work_data.append({
+
+            "work": work,
+
+            "progress_history": progress_history,
+
+            "latest_progress": latest_progress,
+
+            "order_status": order_status,
+
+        })
+
+
+    # =====================================================
+    # CONTEXT
+    # =====================================================
+
+    context = {
+
+        "worker": worker,
+
+        "work_data": work_data,
+
+    }
+
+
+    # =====================================================
+    # RENDER
+    # =====================================================
+
+    return render(
+        request,
+        "work_in_progress.html",
+        context
+    )
+
+
+from django.shortcuts import render
+from django.db.models import Avg
+from datetime import date, timedelta
+
+from .models import WorkerProgressDetails
+
+
+
+def admin_workinprogress(request):
+
+    # ---------------------------------------------------------
+    # GET ONLY THE LATEST PROGRESS RECORD FOR EACH ASSIGNED WORK
+    # ---------------------------------------------------------
+
+    latest_progress_id = (
+        WorkerProgressDetails.objects
+        .filter(
+            assigned_work_id=OuterRef('assigned_work_id')
+        )
+        .order_by(
+            '-updated_at',
+            '-id'
+        )
+        .values('id')[:1]
+    )
+
+    progress_details = (
+        WorkerProgressDetails.objects
+        .select_related(
+            'order',
+            'worker',
+            'assigned_work'
+        )
+        .filter(
+            id=Subquery(latest_progress_id)
+        )
+        .order_by('-updated_at')
+    )
+
+
+    # ---------------------------------------------------------
+    # ACTIVE WORK
+    # ---------------------------------------------------------
+
+    active_count = progress_details.filter(
+        progress__lt=100
+    ).count()
+
+
+    # ---------------------------------------------------------
+    # AVERAGE PROGRESS
+    # ---------------------------------------------------------
+
+    average_progress = (
+        progress_details
+        .filter(progress__lt=100)
+        .aggregate(
+            avg=Avg('progress')
+        )['avg'] or 0
+    )
+
+    average_progress = round(average_progress)
+
+
+    # ---------------------------------------------------------
+    # DUE WITHIN NEXT 7 DAYS
+    # ---------------------------------------------------------
+
+    today = date.today()
+    next_week = today + timedelta(days=7)
+
+    due_soon_count = progress_details.filter(
+        progress__lt=100,
+        assigned_work__expected_completion_date__range=[
+            today,
+            next_week
+        ]
+    ).count()
+
+
+    # ---------------------------------------------------------
+    # DELAYED WORK
+    # ---------------------------------------------------------
+
+    delayed_count = progress_details.filter(
+        progress__lt=100,
+        delay_reason__isnull=False
+    ).exclude(
+        delay_reason=''
+    ).count()
+
+
+    # ---------------------------------------------------------
+    # CONTEXT
+    # ---------------------------------------------------------
+
+    context = {
+
+        'progress_details': progress_details,
+
+        'active_count': active_count,
+
+        'average_progress': average_progress,
+
+        'due_soon_count': due_soon_count,
+
+        'delayed_count': delayed_count,
+
+    }
+
+
+    return render(
+        request,
+        'admin_workinprogress.html',
+        context
+    )
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.http import JsonResponse
+from django.db.models import Q
+from django.utils import timezone
+
+from django.db.models import Q, OuterRef, Subquery
+
+from .models import (
+    Notification,
+    assigned_Work,
+    WorkerProgressDetails
+)
+
+
+def admin_notifications(request):
+
+    # =====================================================
+    # EXPECTED COMPLETION DATE
+    # From assigned_Work
+    # =====================================================
+
+    expected_completion_subquery = (
+        assigned_Work.objects
+        .filter(
+            customer=OuterRef("order"),
+            worker=OuterRef("worker")
+        )
+        .order_by("-id")
+        .values("expected_completion_date")[:1]
+    )
+
+
+    # =====================================================
+    # REVISED COMPLETION DATE
+    # From WorkerProgressDetails
+    # =====================================================
+
+    revised_completion_subquery = (
+        WorkerProgressDetails.objects
+        .filter(
+            order=OuterRef("order"),
+            worker=OuterRef("worker"),
+            revised_completion_date__isnull=False
+        )
+        .order_by("-updated_at", "-id")
+        .values("revised_completion_date")[:1]
+    )
+
+
+    # =====================================================
+    # GET NOTIFICATIONS
+    # =====================================================
+
+    notifications = (
+        Notification.objects
+
+        .select_related(
+            "order",
+            "worker"
+        )
+
+        .annotate(
+            notification_expected_completion=
+                Subquery(
+                    expected_completion_subquery
+                ),
+
+            notification_revised_completion=
+                Subquery(
+                    revised_completion_subquery
+                )
+        )
+
+        .order_by(
+            "-created_at"
+        )
+    )
+
+
+    # =====================================================
+    # PENDING COUNT
+    # =====================================================
+
+    pending_count = (
+        notifications
+        .filter(
+            Q(admin_response__isnull=True) |
+            Q(admin_response="")
+        )
+        .count()
+    )
+
+
+    # =====================================================
+    # RESPONDED COUNT
+    # =====================================================
+
+    responded_count = (
+        notifications
+        .exclude(
+            admin_response__isnull=True
+        )
+        .exclude(
+            admin_response=""
+        )
+        .count()
+    )
+
+
+    # =====================================================
+    # CONTEXT
+    # =====================================================
+
+    context = {
+
+        "notifications": notifications,
+
+        "pending_count": pending_count,
+
+        "responded_count": responded_count,
+
+    }
+
+
+    # =====================================================
+    # RENDER
+    # =====================================================
+
+    return render(
+        request,
+        "admin_notifications.html",
+        context
+    )
+def mark_notification_read(request, notification_id):
+
+    notification = get_object_or_404(
+        Notification,
+        id=notification_id
+    )
+
+    notification.is_read = True
+
+    notification.save(
+        update_fields=["is_read"]
+    )
+
+    return JsonResponse({
+        "success": True,
+        "message": "Notification marked as read."
+    })
+
+def admin_notification_response(request):
+
+    if request.method != "POST":
+        return redirect("admin_notifications")
+
+    notification_id = request.POST.get(
+        "notification_id"
+    )
+
+    admin_response = request.POST.get(
+        "admin_response",
+        ""
+    ).strip()
+
+    # ==========================================
+    # VALIDATION
+    # ==========================================
+
+    if not notification_id:
+
+        messages.error(
+            request,
+            "Notification ID is missing."
+        )
+
+        return redirect("admin_notifications")
+
+
+    if not admin_response:
+
+        messages.error(
+            request,
+            "Response cannot be empty."
+        )
+
+        return redirect("admin_notifications")
+
+
+    # ==========================================
+    # GET NOTIFICATION
+    # ==========================================
+
+    notification = get_object_or_404(
+        Notification,
+        id=notification_id
+    )
+
+
+    # ==========================================
+    # SAVE ADMIN RESPONSE
+    # ==========================================
+
+    notification.admin_response = admin_response
+
+    notification.responded_at = timezone.now()
+
+    notification.is_read = True
+
+    notification.save(
+        update_fields=[
+            "admin_response",
+            "responded_at",
+            "is_read"
+        ]
+    )
+
+
+    # ==========================================
+    # SUCCESS
+    # ==========================================
+
+    messages.success(
+        request,
+        "Response sent successfully."
+    )
+
+    return redirect(
+        "admin_notifications"
+    )
+from django.shortcuts import render, redirect
+from django.contrib import messages
+
+from .models import Workers, Notification
+
+
+def worker_notifications(request):
+
+    # =====================================================
+    # GET LOGGED-IN WORKER
+    # =====================================================
+
+    worker_id = request.session.get("worker_id")
+
+    if not worker_id:
+        return redirect("/login/")
+
+
+    # =====================================================
+    # GET WORKER
+    # =====================================================
+
+    worker = Workers.objects.filter(
+        id=worker_id
+    ).first()
+
+    if not worker:
+        request.session.flush()
+        return redirect("/login/")
+
+
+    # =====================================================
+    # GET WORKER NOTIFICATIONS
+    # =====================================================
+
+    notifications = Notification.objects.filter(
+        worker=worker
+    ).select_related(
+        "order"
+    ).order_by(
+        "-created_at"
+    )
+
+
+    # =====================================================
+    # COUNTS
+    # =====================================================
+
+    total_count = notifications.count()
+
+    waiting_count = notifications.filter(
+        admin_response__isnull=True
+    ).count()
+
+    responded_count = notifications.exclude(
+        admin_response__isnull=True
+    ).exclude(
+        admin_response=""
+    ).count()
+
+
+    # =====================================================
+    # CONTEXT
+    # =====================================================
+
+    context = {
+
+        "worker": worker,
+
+        "notifications": notifications,
+
+        "total_count": total_count,
+
+        "waiting_count": waiting_count,
+
+        "responded_count": responded_count,
+
+    }
+
+
+    # =====================================================
+    # RENDER PAGE
+    # =====================================================
+
+    return render(
+        request,
+        "worker_notifications.html",
+        context
+    )
+
+
+from django.shortcuts import render, redirect
+from django.contrib import messages
+
+from .models import Workers, Notification, assigned_Work
+
+
+def worker_send_message(request):
+
+    # ==========================================
+    # GET LOGGED-IN WORKER
+    # ==========================================
+
+    worker_id = request.session.get("worker_id")
+
+    if not worker_id:
+        return redirect("/login/")
+
+
+    # ==========================================
+    # GET WORKER
+    # ==========================================
+
+    worker = Workers.objects.filter(
+        id=worker_id
+    ).first()
+
+    if not worker:
+        request.session.flush()
+        return redirect("/login/")
+
+
+    # ==========================================
+    # GET ASSIGNED ORDERS
+    # ==========================================
+
+    assigned_orders = assigned_Work.objects.filter(
+        worker=worker
+    ).select_related(
+        "customer"
+    ).order_by("-id")
+
+
+    # ==========================================
+    # SEND MESSAGE
+    # ==========================================
+
+    if request.method == "POST":
+
+        customer_id = request.POST.get("order_id")
+        current_stage = request.POST.get("current_stage")
+        progress = request.POST.get("progress")
+        message_text = request.POST.get("message")
+
+
+        # --------------------------------------
+        # VALIDATION
+        # --------------------------------------
+
+        if not customer_id:
+            messages.error(
+                request,
+                "Please select a preorder."
+            )
+
+            return redirect("worker_send_notifications")
+
+
+        if not message_text:
+            messages.error(
+                request,
+                "Please enter your message."
+            )
+
+            return redirect("worker_send_notifications")
+
+
+        # --------------------------------------
+        # MAKE SURE ORDER IS ASSIGNED
+        # --------------------------------------
+
+        assigned_order = assigned_Work.objects.filter(
+            worker=worker,
+            customer_id=customer_id
+        ).select_related(
+            "customer"
+        ).first()
+
+
+        if not assigned_order:
+
+            messages.error(
+                request,
+                "This preorder is not assigned to you."
+            )
+
+            return redirect(
+                "worker_send_notifications"
+            )
+
+
+        # --------------------------------------
+        # CREATE NOTIFICATION
+        # --------------------------------------
+
+        Notification.objects.create(
+
+            customer=assigned_order.customer,
+
+            worker=worker,
+
+            message=message_text,
+
+            current_stage=current_stage,
+
+            progress=progress or 0
+
+        )
+
+
+        # --------------------------------------
+        # SUCCESS
+        # --------------------------------------
+
+        messages.success(
+            request,
+            "Your message has been sent to the admin."
+        )
+
+        return redirect(
+            "worker_notifications"
+        )
+
+
+    # ==========================================
+    # PAGE
+    # ==========================================
+
+    context = {
+
+        "worker": worker,
+
+        "assigned_orders": assigned_orders,
+
+    }
+
+
+    return render(
+        request,
+        "worker_send_message.html",
+        context
+    )
+
+
+
+from django.contrib import messages
+
+from .models import Workers, Notification, assigned_Work
+
+from django.shortcuts import render, redirect
+from django.contrib import messages
+
+from .models import Workers, Notification, assigned_Work
+
+
+def worker_send_notifications(request):
+
+    # ==========================================
+    # GET LOGGED-IN WORKER
+    # ==========================================
+
+    worker_id = request.session.get("worker_id")
+
+    if not worker_id:
+        return redirect("/login/")
+
+
+    # ==========================================
+    # GET WORKER
+    # ==========================================
+
+    worker = Workers.objects.filter(
+        id=worker_id
+    ).first()
+
+    if not worker:
+        request.session.flush()
+        return redirect("/login/")
+
+
+    # ==========================================
+    # GET ASSIGNED ORDERS
+    # ==========================================
+
+    assigned_orders = assigned_Work.objects.filter(
+        worker=worker
+    ).select_related(
+        "customer"
+    ).order_by("-id")
+
+
+    # ==========================================
+    # WHEN SEND MESSAGE IS CLICKED
+    # ==========================================
+
+    if request.method == "POST":
+
+        customer_id = request.POST.get("order_id")
+        current_stage = request.POST.get("current_stage")
+        progress = request.POST.get("progress")
+        message_text = request.POST.get("message")
+
+
+        # ======================================
+        # VALIDATION
+        # ======================================
+
+        if not customer_id:
+
+            messages.error(
+                request,
+                "Please select a preorder."
+            )
+
+            return redirect(
+                "worker_send_notifications"
+            )
+
+
+        if not message_text:
+
+            messages.error(
+                request,
+                "Please enter a message."
+            )
+
+            return redirect(
+                "worker_send_notifications"
+            )
+
+
+        # ======================================
+        # FIND ASSIGNED WORK
+        # ======================================
+
+        assigned_order = assigned_Work.objects.filter(
+            worker=worker,
+            customer_id=customer_id
+        ).select_related(
+            "customer"
+        ).first()
+
+
+        if not assigned_order:
+
+            messages.error(
+                request,
+                "This preorder is not assigned to you."
+            )
+
+            return redirect(
+                "worker_send_notifications"
+            )
+
+
+        # ======================================
+        # SAVE TO NOTIFICATION MODEL
+        # ======================================
+
+        Notification.objects.create(
+
+            order=assigned_order.customer,
+
+            worker=worker,
+
+            message=message_text,
+
+            current_stage=current_stage,
+
+            progress=int(progress or 0),
+
+            is_read=False
+
+        )
+
+
+        # ======================================
+        # SUCCESS
+        # ======================================
+
+        messages.success(
+            request,
+            "Message sent to admin successfully."
+        )
+
+
+        return redirect(
+            "worker_notifications"
+        )
+
+
+    # ==========================================
+    # DISPLAY FORM
+    # ==========================================
+
+    context = {
+        "worker": worker,
+        "assigned_orders": assigned_orders,
+    }
+
+
+    return render(
+        request,
+        "worker_send_message.html",
         context
     )

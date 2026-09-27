@@ -1,0 +1,939 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notifications | Fabroses</title>
+
+    <!-- Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+    <!-- Notification CSS -->
+    <link rel="stylesheet" href="{% static 'css/admin_notifications.css' %}">
+</head>
+
+<body>
+
+<!-- =========================================================
+     PAGE HEADER
+========================================================= -->
+
+<header class="page-header">
+
+    <div class="brand-section">
+
+        <div class="brand-logo">
+            <i class="fa-solid fa-scissors"></i>
+        </div>
+
+        <div>
+            <h2>FABROSES</h2>
+            <span>Notification Center</span>
+        </div>
+
+    </div>
+
+
+    <div class="header-right">
+
+        <div class="page-info">
+
+            <i class="fa-regular fa-bell"></i>
+
+            <div>
+                <strong>Preorder Communications</strong>
+                <span>Manage worker requests &amp; updates</span>
+            </div>
+
+        </div>
+
+
+        <a href="{% url 'admin_dashboard' %}" class="dashboard-btn">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Dashboard
+
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- =========================================================
+     MAIN CONTENT
+========================================================= -->
+
+<main class="notification-container">
+
+
+    <!-- =====================================================
+         PAGE TITLE
+    ====================================================== -->
+
+    <section class="page-title">
+
+        <div>
+
+            <span class="small-title">
+
+                <i class="fa-solid fa-message"></i>
+
+                COMMUNICATION CENTER
+
+            </span>
+
+            <h1>Notifications</h1>
+
+            <p>
+                Review preorder requests, worker messages and respond
+                to pending communications.
+            </p>
+
+        </div>
+
+
+        <button
+            type="button"
+            class="refresh-btn"
+            onclick="refreshPage()">
+
+            <i class="fa-solid fa-rotate"></i>
+
+            Refresh
+
+        </button>
+
+    </section>
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+    ====================================================== -->
+
+    <section class="summary-grid">
+
+
+        <!-- TOTAL -->
+
+        <div class="summary-card">
+
+            <div class="summary-icon purple">
+
+                <i class="fa-regular fa-bell"></i>
+
+            </div>
+
+            <div>
+
+                <span>Total Notifications</span>
+
+                <strong>{{ notifications|length }}</strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- PENDING -->
+
+        <div class="summary-card">
+
+            <div class="summary-icon orange">
+
+                <i class="fa-solid fa-clock"></i>
+
+            </div>
+
+            <div>
+
+                <span>Needs Response</span>
+
+                <strong>{{ pending_count }}</strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- RESPONDED -->
+
+        <div class="summary-card">
+
+            <div class="summary-icon green">
+
+                <i class="fa-solid fa-check"></i>
+
+            </div>
+
+            <div>
+
+                <span>Responded</span>
+
+                <strong>{{ responded_count }}</strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         SEARCH / FILTER
+    ====================================================== -->
+
+    <section class="filter-section">
+
+
+        <div class="search-box">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+                type="text"
+                id="notificationSearch"
+                placeholder="Search order ID, customer or worker..."
+            >
+
+        </div>
+
+
+        <div class="filter-buttons">
+
+            <button
+                type="button"
+                class="filter-btn active"
+                onclick="filterNotifications('all', this)">
+
+                All
+
+            </button>
+
+
+            <button
+                type="button"
+                class="filter-btn"
+                onclick="filterNotifications('pending', this)">
+
+                Needs Response
+
+            </button>
+
+
+            <button
+                type="button"
+                class="filter-btn"
+                onclick="filterNotifications('responded', this)">
+
+                Responded
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         NOTIFICATION LIST
+    ====================================================== -->
+
+    <section class="notifications-list">
+
+
+        {% for notification in notifications %}
+
+
+        <article
+            class="notification-card {% if notification.admin_response %}responded{% else %}pending{% endif %}"
+            data-status="{% if notification.admin_response %}responded{% else %}pending{% endif %}"
+            data-search="{{ notification.order.order_id }} {{ notification.order.customer_name }} {% if notification.worker %}{{ notification.worker.worker_name }}{% endif %}"
+        >
+
+
+            <!-- =================================================
+                 CARD TOP
+            ================================================== -->
+
+            <div class="card-top">
+
+
+                <div class="notification-type">
+
+
+                    <div class="type-icon {% if notification.admin_response %}responded-icon{% else %}request-icon{% endif %}">
+
+                        {% if notification.admin_response %}
+
+                            <i class="fa-solid fa-check"></i>
+
+                        {% else %}
+
+                            <i class="fa-solid fa-user"></i>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div>
+
+                        <span class="type-label">
+                            WORKER REQUEST
+                        </span>
+
+                        <small>
+                            {{ notification.created_at|date:"d M Y, h:i A" }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STATUS -->
+
+                <div class="status-badge {% if notification.admin_response %}status-responded{% else %}status-pending{% endif %}">
+
+                    {% if notification.admin_response %}
+
+                        <i class="fa-solid fa-check"></i>
+
+                        RESPONDED
+
+                    {% else %}
+
+                        <i class="fa-solid fa-circle"></i>
+
+                        NEEDS RESPONSE
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 ORDER ID
+            ================================================== -->
+
+            <div class="order-row">
+
+                <h3>
+                    #{{ notification.order.order_id }}
+                </h3>
+
+
+                {% if not notification.is_read %}
+
+                    <span class="unread-dot"></span>
+
+                    <span class="unread-text">
+                        Unread
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- =================================================
+                 PENDING REQUEST
+            ================================================== -->
+
+            {% if not notification.admin_response %}
+
+
+                <!-- WORKER / STAGE / PROGRESS -->
+
+                <div class="information-grid">
+
+
+                    <!-- WORKER -->
+
+                    <div class="info-box">
+
+                        <span>WORKER</span>
+
+                        <strong>
+
+                            {% if notification.worker %}
+                                {{ notification.worker.worker_name }}
+                            {% else %}
+                                Not Assigned
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+
+                    <!-- CURRENT STAGE -->
+
+                    <div class="info-box">
+
+                        <span>CURRENT STAGE</span>
+
+                        <strong>
+                            {{ notification.current_stage|default:"Not Updated" }}
+                        </strong>
+
+                    </div>
+
+
+                    <!-- PROGRESS -->
+
+                    <div class="info-box progress-info">
+
+                        <span>PROGRESS</span>
+
+                        <strong>
+                            {{ notification.progress }}%
+                        </strong>
+
+
+                        <div class="mini-progress">
+
+                            
+
+                            <div
+                                class="mini-progress-bar"
+                                data-progress="{{ notification.progress }}">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     REQUEST
+                ================================================== -->
+
+                <div class="content-section">
+
+                    <span class="section-label">
+                        REQUEST
+                    </span>
+
+
+                    <div class="request-message">
+
+                        <i class="fa-regular fa-comment-dots"></i>
+
+                        <p>
+                            {{ notification.message }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     PREORDER DETAILS
+                ================================================== -->
+
+                <div class="content-section">
+
+                    <span class="section-label">
+                        PREORDER DETAILS
+                    </span>
+
+
+                    <div class="preorder-details">
+
+
+                        <div>
+
+                            <span>Customer</span>
+
+                            <strong>
+                                {{ notification.order.customer_name }}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>Preorder</span>
+
+                            <strong>
+                                #{{ notification.order.order_id }}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>Expected Completion</span>
+
+                            <strong>
+
+                              
+        {% if notification.notification_expected_completion %}
+
+            {{ notification.notification_expected_completion|date:"d M Y" }}
+
+        {% else %}
+
+            Not Set
+
+        {% endif %}
+
+
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>Revised Completion</span>
+
+                            <strong>
+                                         {% if notification.notification_revised_completion %}
+
+            {{ notification.notification_revised_completion|date:"d M Y" }}
+
+        {% else %}
+
+            Not Revised
+
+        {% endif %}
+
+                            </strong>
+
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     ACTIONS
+                ================================================== -->
+
+                <div class="card-actions">
+
+
+                    <button
+    type="button"
+    class="read-btn"
+    data-notification-id="{{ notification.id }}">
+
+    <i class="fa-regular fa-envelope-open"></i>
+    Mark as Read
+
+</button>
+
+
+                    <!--
+                        IMPORTANT:
+                        Instead of passing Django values directly
+                        into JavaScript, use data attributes.
+                    -->
+
+                    <button
+                        type="button"
+                        class="respond-btn"
+                        data-notification-id="{{ notification.id }}"
+                        data-order-id="{{ notification.order.order_id }}"
+                        onclick="openResponseModalFromButton(this)">
+
+                        <i class="fa-regular fa-comment"></i>
+
+                        Respond
+
+                    </button>
+
+
+                </div>
+
+
+            {% else %}
+
+
+                <!-- =================================================
+                     RESPONDED REQUEST
+                ================================================== -->
+
+                <div class="conversation-section">
+
+
+                    <!-- WORKER REQUEST -->
+
+                    <div class="conversation-block">
+
+                        <span class="conversation-label">
+                            WORKER REQUEST
+                        </span>
+
+
+                        <div class="worker-message">
+
+                            <i class="fa-regular fa-comment"></i>
+
+                            <p>
+                                {{ notification.message }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- DIVIDER -->
+
+                    <div class="conversation-divider">
+
+                        <span></span>
+
+                    </div>
+
+
+                    <!-- ADMIN RESPONSE -->
+
+                    <div class="conversation-block admin-response-block">
+
+                        <span class="conversation-label">
+                            ADMIN RESPONSE
+                        </span>
+
+
+                        <div class="admin-message">
+
+                            <div class="admin-check">
+
+                                <i class="fa-solid fa-check"></i>
+
+                            </div>
+
+
+                            <p>
+                                {{ notification.admin_response }}
+                            </p>
+
+                        </div>
+
+
+                        <small class="responded-time">
+
+                            Responded:
+                            {{ notification.responded_at|date:"d M Y, h:i A" }}
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     VIEW CONVERSATION
+                ================================================== -->
+
+                <div class="card-actions">
+
+                    <button
+                        type="button"
+                        class="conversation-btn"
+                        data-order-id="{{ notification.order.order_id }}"
+                        data-request="{{ notification.message|escape }}"
+                        data-response="{{ notification.admin_response|escape }}"
+                        onclick="viewConversationFromButton(this)">
+
+                        <i class="fa-regular fa-comments"></i>
+
+                        View Conversation
+
+                    </button>
+
+                </div>
+
+
+            {% endif %}
+
+
+        </article>
+
+
+        {% empty %}
+
+
+        <!-- =================================================
+             EMPTY STATE
+        ================================================== -->
+
+        <div class="empty-state">
+
+            <div class="empty-icon">
+
+                <i class="fa-regular fa-bell-slash"></i>
+
+            </div>
+
+
+            <h3>
+                No Notifications
+            </h3>
+
+
+            <p>
+                There are currently no worker requests or
+                preorder communications.
+            </p>
+
+        </div>
+
+
+        {% endfor %}
+
+
+    </section>
+
+</main>
+
+
+<!-- =========================================================
+     RESPONSE MODAL
+========================================================= -->
+
+<div
+    class="modal-overlay"
+    id="responseModal"
+>
+
+
+    <div class="response-modal">
+
+
+        <div class="modal-header">
+
+
+            <div>
+
+                <span>
+                    WORKER REQUEST
+                </span>
+
+
+                <h2>
+
+                    Respond to
+
+                    <strong id="modalOrderId"></strong>
+
+                </h2>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="close-modal"
+                onclick="closeResponseModal()">
+
+                <i class="fa-solid fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+
+        <form
+            method="POST"
+            action="{% url 'admin_notification_response' %}"
+        >
+
+            {% csrf_token %}
+
+
+            <input
+                type="hidden"
+                name="notification_id"
+                id="responseNotificationId"
+            >
+
+
+            <div class="form-group">
+
+                <label for="adminResponse">
+                    Response Message
+                </label>
+
+
+                <textarea
+                    name="admin_response"
+                    id="adminResponse"
+                    rows="6"
+                    placeholder="Write your response to the worker..."
+                    required
+                ></textarea>
+
+            </div>
+
+
+            <div class="modal-actions">
+
+
+                <button
+                    type="button"
+                    class="cancel-btn"
+                    onclick="closeResponseModal()">
+
+                    Cancel
+
+                </button>
+
+
+                <button
+                    type="submit"
+                    class="send-btn">
+
+                    <i class="fa-regular fa-paper-plane"></i>
+
+                    Send Response
+
+                </button>
+
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     CONVERSATION MODAL
+========================================================= -->
+
+<div
+    class="modal-overlay"
+    id="conversationModal"
+>
+
+
+    <div class="conversation-modal">
+
+
+        <div class="modal-header">
+
+
+            <div>
+
+                <span>
+                    PREORDER COMMUNICATION
+                </span>
+
+
+                <h2>
+
+                    Conversation
+
+                    <strong id="conversationOrderId"></strong>
+
+                </h2>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="close-modal"
+                onclick="closeConversationModal()">
+
+                <i class="fa-solid fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+
+        <div class="conversation-content">
+
+
+            <!-- WORKER MESSAGE -->
+
+            <div class="modal-message worker-modal-message">
+
+                <span>
+                    WORKER REQUEST
+                </span>
+
+
+                <p id="conversationRequest"></p>
+
+            </div>
+
+
+            <!-- ARROW -->
+
+            <div class="conversation-arrow">
+
+                <i class="fa-solid fa-arrow-down"></i>
+
+            </div>
+
+
+            <!-- ADMIN MESSAGE -->
+
+            <div class="modal-message admin-modal-message">
+
+                <span>
+                    ADMIN RESPONSE
+                </span>
+
+
+                <p id="conversationResponse"></p>
+
+            </div>
+
+        </div>
+
+
+        <div class="modal-footer">
+
+            <button
+                type="button"
+                class="cancel-btn"
+                onclick="closeConversationModal()">
+
+                Close
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script src="{% static 'js/admin_notifications.js' %}"></script>
+
+</body>
+</html>

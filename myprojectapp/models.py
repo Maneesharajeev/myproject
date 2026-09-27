@@ -118,6 +118,7 @@ class OrderStatus(models.Model):
         ('Prebooking Received', 'Prebooking Received'),
         ('Fabric Sent to Worker', 'Fabric Sent to Worker'),
         ('Worker Accepted', 'Worker Accepted'),
+        ('Fabric Received','Fabric Received'),
         ('Work Started', 'Work Started'),
         ('Work In Progress', 'Work In Progress'),
         ('Work Completed by Worker', 'Work Completed by Worker'),
@@ -158,21 +159,19 @@ from django.utils import timezone
 class assigned_Work(models.Model):
 
     STATUS_CHOICES = (
-    ('Assigned', 'Assigned'),
-    ('Fabric Send', 'Fabric Send'),
-    ('Accepted by Worker', 'Accepted by Worker'),
-    ('Work Started', 'Work Started'),
-    ('In Progress', 'In Progress'),
-    ('Quality Checking', 'Quality Checking'),
-    ('Work Completed', 'Work Completed'),
-    ('Ready for Delivery', 'Ready for Delivery'),
-    ('Delivered', 'Delivered'),
-    ('Cancelled', 'Cancelled'),
-    ('On Hold', 'On Hold'),
-    ('Returned for Rework', 'Returned for Rework'),
-
+        ('Assigned', 'Assigned'),
+        ('Fabric Send', 'Fabric Send'),
+        ('Accepted by Worker', 'Accepted by Worker'),
+        ('Work Started', 'Work Started'),
+        ('In Progress', 'In Progress'),
+        ('Quality Checking', 'Quality Checking'),
+        ('Work Completed', 'Work Completed'),
+        ('Ready for Delivery', 'Ready for Delivery'),
+        ('Delivered', 'Delivered'),
+        ('Cancelled', 'Cancelled'),
+        ('On Hold', 'On Hold'),
+        ('Returned for Rework', 'Returned for Rework'),
     )
-
 
     customer = models.ForeignKey(
         customer,
@@ -187,10 +186,11 @@ class assigned_Work(models.Model):
     assigned_date = models.DateField(default=timezone.now)
 
     expected_completion_date = models.DateField(
-    default=timezone.now
-)
+        default=timezone.now
+    )
+
     work_status = models.CharField(
-        max_length=20,
+        max_length=30,
         choices=STATUS_CHOICES,
         default='Assigned'
     )
@@ -204,32 +204,29 @@ class assigned_Work(models.Model):
         blank=True,
         null=True
     )
-    priority = models.CharField(
-    max_length=20,
-    choices=(
-        ('Low','Low'),
-        ('Medium','Medium'),
-        ('High','High')
-    ),
-    default='Medium'
-   )
 
-    assigned_by = models.CharField(max_length=100)
+    priority = models.CharField(
+        max_length=20,
+        choices=(
+            ('Low', 'Low'),
+            ('Medium', 'Medium'),
+            ('High', 'High')
+        ),
+        default='Medium'
+    )
+
+    assigned_by = models.CharField(
+        max_length=100
+    )
 
     payment_status = models.CharField(
-    max_length=20,
-    choices=(
-        ('Pending','Pending'),
-        ('Paid','Paid'),
-    ),
-    default='Pending'
-
-    
-)
-
-   # =================================
-    # FABRIC / WORK DETAILS
-    # =================================
+        max_length=20,
+        choices=(
+            ('Pending', 'Pending'),
+            ('Paid', 'Paid'),
+        ),
+        default='Pending'
+    )
 
     work_type = models.CharField(
         max_length=100,
@@ -264,5 +261,231 @@ class assigned_Work(models.Model):
         blank=True,
         null=True
     )
+
     def __str__(self):
         return f"{self.customer.order_id} - {self.worker.name}"
+
+    
+class WorkStartDetails(models.Model):
+
+    assigned_work = models.OneToOneField(
+        assigned_Work,
+        on_delete=models.CASCADE,
+        related_name='start_details'
+    )
+
+    order = models.ForeignKey(
+        customer,
+        on_delete=models.CASCADE,
+        related_name='work_start_details'
+    )
+
+    worker = models.ForeignKey(
+        Workers,
+        on_delete=models.CASCADE,
+        related_name='work_start_details'
+    )
+
+    worker_name = models.CharField(
+        max_length=100
+    )
+
+    work_started_date = models.DateField()
+
+    work_started_time = models.TimeField()
+
+    estimated_finishing_date = models.DateField()
+
+    estimated_finishing_time = models.TimeField()
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return f"{self.order.order_id} - {self.worker.name}"
+
+    
+
+class WorkerProgressDetails(models.Model):
+
+     assigned_work = models.ForeignKey(
+        assigned_Work,
+        on_delete=models.CASCADE,
+        related_name="progress_updates"
+    )
+
+     order = models.ForeignKey(
+        customer,
+        on_delete=models.CASCADE,
+        related_name="worker_progress_updates"
+    )
+
+     worker = models.ForeignKey(
+        Workers,
+        on_delete=models.CASCADE,
+        related_name="progress_updates"
+    )
+
+     progress = models.PositiveIntegerField(
+        default=0
+    )
+
+     current_stage = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
+     progress_note = models.TextField(
+        blank=True,
+        null=True
+    )
+
+     progress_photo = models.ImageField(
+        upload_to="progress_photos/",
+        blank=True,
+        null=True
+    )
+
+     progress_video = models.FileField(
+        upload_to="progress_videos/",
+        blank=True,
+        null=True
+    )
+
+     revised_completion_date = models.DateField(
+        blank=True,
+        null=True
+    )
+
+     delay_reason = models.TextField(
+        blank=True,
+        null=True
+    )
+
+     updated_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+     def __str__(self):
+        return f"{self.order.order_id} - {self.progress}%"
+
+class AdminNotification(models.Model):
+
+    NOTIFICATION_TYPES = (
+        ("worker_request", "Worker Request"),
+        ("worker_update", "Worker Update"),
+        ("customer_request", "Customer Request"),
+    )
+
+    order = models.ForeignKey(
+        customer,
+        on_delete=models.CASCADE,
+        related_name="admin_notifications"
+    )
+
+    worker = models.ForeignKey(
+        Workers,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="admin_notifications"
+    )
+
+    notification_type = models.CharField(
+        max_length=30,
+        choices=NOTIFICATION_TYPES
+    )
+
+    message = models.TextField()
+
+    progress = models.PositiveIntegerField(
+        default=0
+    )
+
+    current_stage = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
+    revised_completion_date = models.DateField(
+        blank=True,
+        null=True
+    )
+
+    is_read = models.BooleanField(
+        default=False
+    )
+
+    admin_response = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    responded_at = models.DateTimeField(
+        blank=True,
+        null=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return f"{self.order.order_id} - {self.notification_type}"
+
+
+
+class Notification(models.Model):
+
+    order = models.ForeignKey(
+        "customer",
+        on_delete=models.CASCADE,
+        related_name="notifications"
+    )
+
+    worker = models.ForeignKey(
+        "Workers",
+        on_delete=models.CASCADE,
+        related_name="notifications"
+    )
+
+    message = models.TextField()
+
+    admin_response = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    current_stage = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
+    progress = models.PositiveIntegerField(
+        default=0
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    responded_at = models.DateTimeField(
+        blank=True,
+        null=True
+    )
+
+    is_read = models.BooleanField(
+        default=False
+    )
+
+    revised_completion_date = models.DateField(
+        blank=True,
+        null=True
+    )
+
+    def __str__(self):
+        return f"{self.worker} - {self.order}"

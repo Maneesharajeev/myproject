@@ -26,12 +26,9 @@
 
 </head>
 
-
 <body>
 
-
 <div class="container-fluid track-page">
-
 
     <!-- ================================================= -->
     <!-- PAGE HEADER -->
@@ -50,7 +47,6 @@
 
             </a>
 
-
             <div class="page-title-section">
 
                 <div class="title-icon">
@@ -59,19 +55,14 @@
 
                 </div>
 
-
                 <div>
 
                     <h1 class="page-title">
-
                         Track Orders
-
                     </h1>
 
                     <p class="page-subtitle">
-
                         Monitor order progress and worker assignments
-
                     </p>
 
                 </div>
@@ -80,21 +71,17 @@
 
         </div>
 
-
         <div class="date-box">
 
             <i class="fa-regular fa-calendar"></i>
 
             <span id="currentDate">
-
                 08 Aug 2026
-
             </span>
 
         </div>
 
     </div>
-
 
 
     <!-- ================================================= -->
@@ -116,9 +103,7 @@
                 </h3>
 
                 <p>
-
                     Find orders quickly using the available filters
-
                 </p>
 
             </div>
@@ -131,15 +116,12 @@
 
             <div class="row g-3 align-items-end">
 
-
                 <!-- SEARCH -->
 
                 <div class="col-lg-4">
 
                     <label class="filter-label">
-
                         Search Order
-
                     </label>
 
                     <div class="search-box">
@@ -149,6 +131,7 @@
                         <input type="text"
                                name="search"
                                class="form-control"
+                               value="{{ search }}"
                                placeholder="Order ID or customer name">
 
                     </div>
@@ -161,9 +144,7 @@
                 <div class="col-lg-3">
 
                     <label class="filter-label">
-
                         Order Status
-
                     </label>
 
                     <select name="status"
@@ -173,51 +154,78 @@
                             All Status
                         </option>
 
-                        <option value="Assigned">
+                        <option value="Assigned"
+                            {% if status == "Assigned" %}selected{% endif %}>
                             Assigned
                         </option>
 
-                        <option value="Accepted by Worker">
+                        <option value="Accepted"
+                            {% if status == "Accepted" %}selected{% endif %}>
+                            Accepted
+                        </option>
+
+                        <option value="Accepted by Worker"
+                            {% if status == "Accepted by Worker" %}selected{% endif %}>
                             Accepted by Worker
                         </option>
 
-                        <option value="Fabric Collected">
+                        <option value="Fabric Collected"
+                            {% if status == "Fabric Collected" %}selected{% endif %}>
                             Fabric Collected
                         </option>
 
-                        <option value="Work Started">
+                        <option value="Work Started"
+                            {% if status == "Work Started" %}selected{% endif %}>
                             Work Started
                         </option>
 
-                        <option value="In Progress">
+                        <option value="In Progress"
+                            {% if status == "In Progress" %}selected{% endif %}>
                             In Progress
                         </option>
 
-                        <option value="Quality Checking">
+                        <option value="Quality Checking"
+                            {% if status == "Quality Checking" %}selected{% endif %}>
                             Quality Checking
                         </option>
 
-                        <option value="Work Completed">
+                        <option value="Quality Check"
+                            {% if status == "Quality Check" %}selected{% endif %}>
+                            Quality Check
+                        </option>
+
+                        <option value="Work Completed"
+                            {% if status == "Work Completed" %}selected{% endif %}>
                             Work Completed
                         </option>
 
-                        <option value="Ready for Delivery">
+                        <option value="Ready for Delivery"
+                            {% if status == "Ready for Delivery" %}selected{% endif %}>
                             Ready for Delivery
                         </option>
 
-                        <option value="Delivered">
+                        <option value="Ready"
+                            {% if status == "Ready" %}selected{% endif %}>
+                            Ready
+                        </option>
+
+                        <option value="Delivered"
+                            {% if status == "Delivered" %}selected{% endif %}>
                             Delivered
                         </option>
 
-                        <option value="Cancelled">
+                        <option value="Cancelled"
+                            {% if status == "Cancelled" %}selected{% endif %}>
                             Cancelled
                         </option>
 
-                        <option value="On Hold">
+                        <option value="On Hold"
+                            {% if status == "On Hold" %}selected{% endif %}>
                             On Hold
                         </option>
 
-                        <option value="Returned for Rework">
+                        <option value="Returned for Rework"
+                            {% if status == "Returned for Rework" %}selected{% endif %}>
                             Returned for Rework
                         </option>
 
@@ -231,9 +239,7 @@
                 <div class="col-lg-2">
 
                     <label class="filter-label">
-
                         Priority
-
                     </label>
 
                     <select name="priority"
@@ -243,15 +249,18 @@
                             All Priority
                         </option>
 
-                        <option value="High">
+                        <option value="High"
+                            {% if priority == "High" %}selected{% endif %}>
                             High
                         </option>
 
-                        <option value="Medium">
+                        <option value="Medium"
+                            {% if priority == "Medium" %}selected{% endif %}>
                             Medium
                         </option>
 
-                        <option value="Low">
+                        <option value="Low"
+                            {% if priority == "Low" %}selected{% endif %}>
                             Low
                         </option>
 
@@ -260,7 +269,7 @@
                 </div>
 
 
-                <!-- SEARCH -->
+                <!-- BUTTONS -->
 
                 <div class="col-lg-3">
 
@@ -274,7 +283,6 @@
                             Search Orders
 
                         </button>
-
 
                         <a href="{% url 'trackorder' %}"
                            class="btn-reset">
@@ -296,24 +304,20 @@
     </div>
 
 
-
     <!-- ================================================= -->
     <!-- SUMMARY CARDS -->
     <!-- ================================================= -->
 
     <div class="row summary-section">
 
-
-        <!-- TOTAL ORDERS -->
+        <!-- TOTAL -->
 
         <div class="col-xl-3 col-md-6 mb-4">
 
             <div class="summary-card purple">
 
                 <div class="summary-icon">
-
                     <i class="fa-solid fa-boxes-stacked"></i>
-
                 </div>
 
                 <div class="summary-content">
@@ -333,16 +337,14 @@
         </div>
 
 
-        <!-- ACTIVE ORDERS -->
+        <!-- ACTIVE -->
 
         <div class="col-xl-3 col-md-6 mb-4">
 
             <div class="summary-card blue">
 
                 <div class="summary-icon">
-
                     <i class="fa-solid fa-spinner"></i>
-
                 </div>
 
                 <div class="summary-content">
@@ -369,9 +371,7 @@
             <div class="summary-card green">
 
                 <div class="summary-icon">
-
                     <i class="fa-solid fa-circle-check"></i>
-
                 </div>
 
                 <div class="summary-content">
@@ -398,9 +398,7 @@
             <div class="summary-card red">
 
                 <div class="summary-icon">
-
                     <i class="fa-solid fa-triangle-exclamation"></i>
-
                 </div>
 
                 <div class="summary-content">
@@ -422,15 +420,11 @@
     </div>
 
 
-
     <!-- ================================================= -->
-    <!-- ORDER TRACKING SECTION -->
+    <!-- ORDER TRACKING -->
     <!-- ================================================= -->
 
     <div class="orders-section">
-
-
-        <!-- SECTION HEADER -->
 
         <div class="section-header">
 
@@ -445,13 +439,10 @@
                 </h2>
 
                 <p>
-
                     Track the current progress of assigned orders
-
                 </p>
 
             </div>
-
 
             <div class="order-count">
 
@@ -464,21 +455,19 @@
         </div>
 
 
-
         <!-- ================================================= -->
-        <!-- ORDER CARD -->
+        <!-- ORDER LOOP -->
         <!-- ================================================= -->
 
         {% for item in orders %}
 
-
         <div class="order-card">
 
-
-            <!-- ORDER TOP -->
+            <!-- ================================================= -->
+            <!-- ORDER HEADER -->
+            <!-- ================================================= -->
 
             <div class="order-header">
-
 
                 <div class="order-title">
 
@@ -488,25 +477,19 @@
 
                     </div>
 
-
                     <div>
 
                         <span class="label">
-
                             ORDER ID
-
                         </span>
 
                         <h3>
-
                             {{ item.customer.order_id }}
-
                         </h3>
 
                     </div>
 
                 </div>
-
 
 
                 <!-- PRIORITY -->
@@ -550,13 +533,11 @@
             </div>
 
 
-
             <!-- ================================================= -->
             <!-- ORDER INFORMATION -->
             <!-- ================================================= -->
 
             <div class="order-details">
-
 
                 <div class="detail-item">
 
@@ -565,9 +546,7 @@
                     </span>
 
                     <strong>
-
                         {{ item.customer.customer_name }}
-
                     </strong>
 
                 </div>
@@ -580,9 +559,7 @@
                     </span>
 
                     <strong>
-
                         {{ item.customer.product_code }}
-
                     </strong>
 
                 </div>
@@ -595,9 +572,7 @@
                     </span>
 
                     <strong>
-
                         {{ item.customer.fabric_type }}
-
                     </strong>
 
                 </div>
@@ -610,9 +585,7 @@
                     </span>
 
                     <strong>
-
                         {{ item.worker.name }}
-
                     </strong>
 
                 </div>
@@ -625,9 +598,7 @@
                     </span>
 
                     <strong>
-
                         {{ item.assigned_date|date:"d M Y" }}
-
                     </strong>
 
                 </div>
@@ -640,15 +611,12 @@
                     </span>
 
                     <strong>
-
                         {{ item.expected_completion_date|date:"d M Y" }}
-
                     </strong>
 
                 </div>
 
             </div>
-
 
 
             <!-- ================================================= -->
@@ -657,67 +625,53 @@
 
             <div class="status-section">
 
-
                 <div class="status-header">
 
                     <div>
 
                         <span class="status-label">
-
                             CURRENT STATUS
-
                         </span>
 
-
                         <h4>
-
-                            {{ item.work_status }}
-
+                            {{ item.latest_order_status|default:"Assigned" }}
                         </h4>
 
                     </div>
 
 
+                    <!-- STATUS BADGE -->
+
                     <div>
 
-                        {% if item.work_status == "Delivered" %}
+                        {% if item.latest_order_status == "Delivered" %}
 
                             <span class="status-badge delivered">
-
                                 Delivered
-
                             </span>
 
-                        {% elif item.work_status == "Work Completed" %}
+                        {% elif item.latest_order_status == "Work Completed" %}
 
                             <span class="status-badge completed">
-
                                 Work Completed
-
                             </span>
 
-                        {% elif item.work_status == "Cancelled" %}
+                        {% elif item.latest_order_status == "Cancelled" %}
 
                             <span class="status-badge cancelled">
-
                                 Cancelled
-
                             </span>
 
-                        {% elif item.work_status == "On Hold" %}
+                        {% elif item.latest_order_status == "On Hold" %}
 
                             <span class="status-badge hold">
-
                                 On Hold
-
                             </span>
 
                         {% else %}
 
                             <span class="status-badge active">
-
-                                {{ item.work_status }}
-
+                                {{ item.latest_order_status|default:"Assigned" }}
                             </span>
 
                         {% endif %}
@@ -727,15 +681,16 @@
                 </div>
 
 
-
                 <!-- ================================================= -->
-                <!-- ORDER PROGRESS -->
+                <!-- TRACKING TIMELINE -->
                 <!-- ================================================= -->
 
                 <div class="tracking-progress">
 
 
-                    <div class="progress-step active">
+                    <!-- 1. ASSIGNED -->
+
+                    <div class="progress-step {% if item.progress_step >= 1 %}active{% endif %}">
 
                         <div class="progress-circle">
 
@@ -750,10 +705,13 @@
                     </div>
 
 
-                    <div class="progress-line"></div>
+                    <div class="progress-line {% if item.progress_step >= 2 %}active{% endif %}">
+                    </div>
 
 
-                    <div class="progress-step">
+                    <!-- 2. ACCEPTED -->
+
+                    <div class="progress-step {% if item.progress_step >= 2 %}active{% endif %}">
 
                         <div class="progress-circle">
 
@@ -768,10 +726,13 @@
                     </div>
 
 
-                    <div class="progress-line"></div>
+                    <div class="progress-line {% if item.progress_step >= 3 %}active{% endif %}">
+                    </div>
 
 
-                    <div class="progress-step">
+                    <!-- 3. WORK STARTED -->
+
+                    <div class="progress-step {% if item.progress_step >= 3 %}active{% endif %}">
 
                         <div class="progress-circle">
 
@@ -786,10 +747,13 @@
                     </div>
 
 
-                    <div class="progress-line"></div>
+                    <div class="progress-line {% if item.progress_step >= 4 %}active{% endif %}">
+                    </div>
 
 
-                    <div class="progress-step">
+                    <!-- 4. QUALITY CHECK -->
+
+                    <div class="progress-step {% if item.progress_step >= 4 %}active{% endif %}">
 
                         <div class="progress-circle">
 
@@ -804,10 +768,13 @@
                     </div>
 
 
-                    <div class="progress-line"></div>
+                    <div class="progress-line {% if item.progress_step >= 5 %}active{% endif %}">
+                    </div>
 
 
-                    <div class="progress-step">
+                    <!-- 5. READY -->
+
+                    <div class="progress-step {% if item.progress_step >= 5 %}active{% endif %}">
 
                         <div class="progress-circle">
 
@@ -822,10 +789,13 @@
                     </div>
 
 
-                    <div class="progress-line"></div>
+                    <div class="progress-line {% if item.progress_step >= 6 %}active{% endif %}">
+                    </div>
 
 
-                    <div class="progress-step">
+                    <!-- 6. DELIVERED -->
+
+                    <div class="progress-step {% if item.progress_step >= 6 %}active{% endif %}">
 
                         <div class="progress-circle">
 
@@ -844,13 +814,11 @@
             </div>
 
 
-
             <!-- ================================================= -->
             <!-- ORDER FOOTER -->
             <!-- ================================================= -->
 
             <div class="order-footer">
-
 
                 <div class="footer-left">
 
@@ -912,15 +880,11 @@
             </div>
 
             <h3>
-
                 No Orders Found
-
             </h3>
 
             <p>
-
                 No orders match the selected search criteria.
-
             </p>
 
             <a href="{% url 'trackorder' %}"
@@ -934,7 +898,6 @@
 
         </div>
 
-
         {% endfor %}
 
     </div>
@@ -944,12 +907,14 @@
 
 <!-- Bootstrap JS -->
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
 
 <!-- Custom JS -->
 
-<script src="{% static 'js/trackorder.js' %}"></script>
-
+<script src="{% static 'js/trackorder.js' %}">
+</script>
 
 </body>
 

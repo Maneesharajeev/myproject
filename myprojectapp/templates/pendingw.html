@@ -618,27 +618,48 @@
 
 
                     <!-- FABRIC RECEIVED -->
+                   <!-- FABRIC RECEIVED / CONFIRMED -->
 
-                    {% if work.work_status == "Accepted by Worker" %}
+{% if work.work_status == "Accepted by Worker" %}
 
-                    <form method="POST"
-                          action="#"
-                          class="action-form">
+    {% if work.order.orderstatus_set.all.0.status == "Fabric Received" %}
 
-                        {% csrf_token %}
+        <!-- FABRIC ALREADY CONFIRMED -->
 
-                        <button type="submit"
-                                class="action-btn fabric-btn">
+        <button type="button"
+                class="action-btn fabric-confirmed-btn"
+                disabled>
 
-                            <i class="bi bi-box-seam"></i>
+            <i class="bi bi-check-circle-fill"></i>
 
-                            Confirm Fabric Received
+            Fabric Confirmed
 
-                        </button>
+        </button>
 
-                    </form>
+    {% else %}
 
-                    {% endif %}
+        <!-- CONFIRM FABRIC -->
+
+        <form method="POST"
+              action="{% url 'confirm_fabric_received' work.id %}"
+              class="action-form">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="action-btn fabric-btn">
+
+                <i class="bi bi-box-seam"></i>
+
+                Confirm Fabric Received
+
+            </button>
+
+        </form>
+
+    {% endif %}
+
+{% endif %}
 
 
                     <!-- START WORK -->

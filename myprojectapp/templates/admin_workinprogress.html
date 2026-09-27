@@ -1,0 +1,727 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Work in Progress | Fabroses</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet"
+          href="{% static 'css/admin_workinprogress.css' %}">
+</head>
+
+<body>
+
+<!-- =========================================================
+     TOP HEADER
+========================================================= -->
+
+<header class="top-header">
+
+    <div class="brand-section">
+
+        <div class="brand-logo">
+            <i class="fa-solid fa-shirt"></i>
+        </div>
+
+        <div>
+            <h2>Fabroses</h2>
+            <span>Saree Prebooking System</span>
+        </div>
+
+    </div>
+
+
+   
+
+    
+        
+
+
+        <!-- Back to Dashboard -->
+        <a href="{% url 'admin_dashboard' %}"
+           class="dashboard-btn">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Dashboard
+
+        </a>
+
+    </div>
+</header>
+
+
+<!-- =========================================================
+     MAIN CONTENT
+========================================================= -->
+
+<main class="main-container">
+
+
+    <!-- PAGE TITLE -->
+
+    <section class="page-heading">
+
+        <div>
+
+            <h1>Work in Progress</h1>
+
+            <p>
+                Monitor active preorders and worker progress
+            </p>
+
+        </div>
+
+        <div class="date-box">
+
+            <i class="fa-regular fa-calendar"></i>
+
+            <span id="currentDate">
+                08 Sep 2026
+            </span>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+    ====================================================== -->
+
+    <section class="summary-grid">
+
+
+        <!-- ACTIVE WORK -->
+
+        <div class="summary-card purple">
+
+            <div class="summary-icon">
+                <i class="fa-solid fa-spinner"></i>
+            </div>
+
+            <div class="summary-content">
+
+                <span>ACTIVE WORK</span>
+
+                <h2>{{ active_count }}</h2>
+
+                <p>Preorders</p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- AVG PROGRESS -->
+
+        <div class="summary-card blue">
+
+            <div class="summary-icon">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+
+            <div class="summary-content">
+
+                <span>AVG. PROGRESS</span>
+
+                <h2>{{ average_progress }}%</h2>
+
+                <p>Overall</p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- DUE SOON -->
+
+        <div class="summary-card orange">
+
+            <div class="summary-icon">
+                <i class="fa-regular fa-calendar-check"></i>
+            </div>
+
+            <div class="summary-content">
+
+                <span>DUE SOON</span>
+
+                <h2>{{ due_soon_count }}</h2>
+
+                <p>This Week</p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- DELAYED -->
+
+        <div class="summary-card red">
+
+            <div class="summary-icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+
+            <div class="summary-content">
+
+                <span>DELAYED</span>
+
+                <h2>{{ delayed_count }}</h2>
+
+                <p>Attention</p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         FILTER BAR
+    ====================================================== -->
+
+    <section class="filter-section">
+
+        <div class="search-box">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search preorder or customer..."
+            >
+
+        </div>
+
+
+        <div class="filter-box">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+            <select id="stageFilter">
+
+                <option value="all">All Stages</option>
+
+                <option value="cutting">Cutting</option>
+
+                <option value="stitching">Stitching</option>
+
+                <option value="embroidery">Embroidery</option>
+
+                <option value="finishing">Finishing</option>
+
+                <option value="quality">Quality Check</option>
+
+            </select>
+
+        </div>
+
+
+        <div class="filter-box">
+
+            <i class="fa-solid fa-arrow-down-wide-short"></i>
+
+            <select id="sortFilter">
+
+                <option value="updated">
+                    Recently Updated
+                </option>
+
+                <option value="progress-high">
+                    Progress: High to Low
+                </option>
+
+                <option value="progress-low">
+                    Progress: Low to High
+                </option>
+
+                <option value="date">
+                    Completion Date
+                </option>
+
+            </select>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         ACTIVE PREORDERS
+    ====================================================== -->
+
+    <section class="orders-section">
+
+        <div class="section-title">
+
+            <div>
+
+                <h2>Active Preorders</h2>
+
+                <p>
+                    Track the current progress of assigned work
+                </p>
+
+            </div>
+
+            <span class="order-count">
+                {{ progress_details|length }} Active
+            </span>
+
+        </div>
+
+
+
+        <!-- =================================================
+             ORDER CARDS
+        ================================================== -->
+
+        <div class="orders-container" id="ordersContainer">
+
+
+            {% for item in progress_details %}
+
+            <article class="work-card"
+                     data-stage="{{ item.current_stage|default:''|lower }}"
+                     data-progress="{{ item.progress }}"
+                     data-updated="{{ item.updated_at|date:'Y-m-d H:i:s' }}"
+                     data-order="{{ item.order.order_id|default:''|lower }}"
+                     data-customer="{{ item.order.customer_name|default:''|lower }}">
+
+
+                <!-- CARD HEADER -->
+
+                <div class="work-card-header">
+
+                    <div class="order-id">
+
+                        <span>PREORDER</span>
+
+                        <h3>
+                            #{{ item.order.order_id }}
+                        </h3>
+
+                    </div>
+
+
+                    <div class="status-badge">
+
+                        <span class="status-dot"></span>
+
+                        IN PROGRESS
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- CUSTOMER + WORKER -->
+
+                <div class="people-row">
+
+
+                    <div class="person">
+
+                        <div class="person-icon customer-icon">
+
+                            <i class="fa-solid fa-user"></i>
+
+                        </div>
+
+                        <div>
+
+                            <span class="label">
+                                Customer
+                            </span>
+
+                            <strong>
+                                {{ item.order.customer_name }}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="person">
+
+                        <div class="person-icon worker-icon">
+
+                            <i class="fa-solid fa-user-gear"></i>
+
+                        </div>
+
+                        <div>
+
+                            <span class="label">
+                                Worker
+                            </span>
+
+                            <strong>
+                                {{ item.worker }}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="stage-container">
+
+                        <span class="label">
+                            Current Stage
+                        </span>
+
+                        <strong class="stage">
+
+                            {{ item.current_stage|default:"Not Updated" }}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- PROGRESS -->
+
+                <div class="progress-section">
+
+                    <div class="progress-heading">
+
+                        <span>Progress</span>
+
+                        <strong>
+                            {{ item.progress }}%
+                        </strong>
+
+                    </div>
+
+
+                    <div class="progress-bar">
+
+                        <div class="progress-fill"
+                             data-progress="{{ item.progress }}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- DATES -->
+
+                <div class="details-grid">
+
+
+                    <div class="detail-item">
+
+                        <span class="detail-label">
+                            <i class="fa-regular fa-calendar"></i>
+                            Expected Completion
+                        </span>
+
+                        <strong>
+
+                            {% if item.assigned_work.expected_completion_date %}
+                                {{ item.assigned_work.expected_completion_date|date:"d M Y" }}
+                            {% else %}
+                                Not Set
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+
+
+                    <div class="detail-item">
+
+                        <span class="detail-label">
+                            <i class="fa-regular fa-clock"></i>
+                            Last Updated
+                        </span>
+
+                        <strong>
+
+                            {{ item.updated_at|date:"d M Y, h:i A" }}
+
+                        </strong>
+
+                    </div>
+
+
+
+                    <div class="detail-item">
+
+                        <span class="detail-label">
+                            <i class="fa-solid fa-calendar-days"></i>
+                            Revised Date
+                        </span>
+
+                        <strong>
+
+                            {% if item.revised_completion_date %}
+
+                                {{ item.revised_completion_date|date:"d M Y" }}
+
+                            {% else %}
+
+                                <span class="not-available">
+                                    Not Revised
+                                </span>
+
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- PROGRESS NOTE -->
+
+                {% if item.progress_note %}
+
+                <div class="progress-note">
+
+                    <div class="note-icon">
+
+                        <i class="fa-regular fa-note-sticky"></i>
+
+                    </div>
+
+                    <div>
+
+                        <span>Progress Note</span>
+
+                        <p>
+                            {{ item.progress_note }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+
+
+                <!-- DELAY WARNING -->
+
+                {% if item.delay_reason %}
+
+                <div class="delay-warning">
+
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+
+                    <div>
+
+                        <strong>Delay Reason</strong>
+
+                        <p>
+                            {{ item.delay_reason }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+
+
+                <!-- CARD FOOTER -->
+
+                <div class="work-card-footer">
+
+
+                    <div class="media-buttons">
+
+
+                        {% if item.progress_photo %}
+
+                        <button
+                            class="media-btn photo-btn"
+                            onclick="openPhoto('{{ item.progress_photo.url }}')">
+
+                            <i class="fa-regular fa-image"></i>
+
+                            View Photo
+
+                        </button>
+
+                        {% endif %}
+
+
+
+                        {% if item.progress_video %}
+
+                        <button
+                            class="media-btn video-btn"
+                            onclick="openVideo('{{ item.progress_video.url }}')">
+
+                            <i class="fa-solid fa-video"></i>
+
+                            View Video
+
+                        </button>
+
+                        {% endif %}
+
+
+                    </div>
+
+
+
+                    <button
+                        class="details-btn"
+                        onclick="showDetails(this)">
+
+                        View Details
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </button>
+
+                </div>
+
+            </article>
+
+
+            {% empty %}
+
+
+            <!-- NO WORK -->
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+
+                    <i class="fa-solid fa-clipboard-check"></i>
+
+                </div>
+
+                <h3>No Work in Progress</h3>
+
+                <p>
+                    There are currently no active preorders assigned to workers.
+                </p>
+
+            </div>
+
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</main>
+
+
+
+<!-- =========================================================
+     PHOTO MODAL
+========================================================= -->
+
+<div class="modal-overlay" id="photoModal">
+
+    <div class="media-modal">
+
+        <button class="close-modal"
+                onclick="closeModal('photoModal')">
+
+            <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+        <img id="modalPhoto" src="" alt="Progress Photo">
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================================================
+     VIDEO MODAL
+========================================================= -->
+
+<div class="modal-overlay" id="videoModal">
+
+    <div class="media-modal video-modal">
+
+        <button class="close-modal"
+                onclick="closeModal('videoModal')">
+
+            <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+        <video id="modalVideo"
+               controls>
+
+            <source src="" type="video/mp4">
+
+        </video>
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================================================
+     DETAILS MODAL
+========================================================= -->
+
+<div class="modal-overlay" id="detailsModal">
+
+    <div class="details-modal">
+
+        <button class="close-modal"
+                onclick="closeModal('detailsModal')">
+
+            <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+        <div id="detailsContent"></div>
+
+    </div>
+
+</div>
+
+
+
+<script src="{% static 'js/admin_workinprogress.js' %}"></script>
+
+</body>
+
+</html>

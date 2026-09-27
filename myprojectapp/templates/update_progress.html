@@ -1,0 +1,526 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Update Work Progress</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/update_progress.css' %}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <div class="page-header">
+
+        <a href="{% url 'worker_dashboard' %}"
+           class="back-btn">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Back to Dashboard
+
+        </a>
+
+        <div class="header-content">
+
+            <div>
+
+                <h1>
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    Update Work Progress
+                </h1>
+
+                <p>
+                    Update the production progress and work details
+                </p>
+
+            </div>
+
+            <div class="order-badge">
+
+                <span>Order</span>
+
+                <strong>
+                    #{{ work.id }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         MAIN FORM CARD
+    ====================================================== -->
+
+    <div class="form-card">
+
+        <form method="POST"
+              action="{% url 'update_progress' work.id %}"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+
+            <!-- =================================================
+                 PROGRESS SECTION
+            ================================================== -->
+
+            <div class="section">
+
+                <div class="section-title">
+
+                    <div class="section-icon">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+
+                    <div>
+
+                        <h2>
+                            Work Progress
+                        </h2>
+
+                        <p>
+                            Update the current production progress
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PROGRESS PERCENTAGE -->
+
+                <div class="form-group">
+
+                    <label for="progressRange">
+
+                        Progress Percentage
+
+                        <span class="required">
+                            *
+                        </span>
+
+                    </label>
+
+
+                    <div class="progress-input">
+
+                        <input
+                            type="range"
+                            id="progressRange"
+                            name="progress_percentage"
+                            min="0"
+                            max="100"
+                            value="{{ work.progress|default:0 }}"
+                            oninput="updateProgressValue()"
+                        >
+
+                        <span id="progressValue"
+                              class="progress-value">
+
+                            {{ work.progress|default:0 }}%
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PROGRESS BAR -->
+
+                <div class="progress-bar-container">
+                        
+
+                      <div id="progressBar"
+                                  class="progress-bar">
+    
+
+                        </div>
+
+                </div>
+
+
+                <!-- CURRENT STAGE -->
+
+                <div class="form-group">
+
+                    <label for="currentStage">
+
+                        Current Stage
+
+                        <span class="required">
+                            *
+                        </span>
+
+                    </label>
+
+                    <select
+                        name="current_stage"
+                        id="currentStage"
+                        required
+                    >
+
+                        <option value="">
+                            Select Current Stage
+                        </option>
+
+                        <option value="Fabric Preparation"
+                            {% if work.current_stage == "Fabric Preparation" %}selected{% endif %}>
+                            Fabric Preparation
+                        </option>
+
+                        <option value="Cutting"
+                            {% if work.current_stage == "Cutting" %}selected{% endif %}>
+                            Cutting
+                        </option>
+
+                        <option value="Stitching"
+                            {% if work.current_stage == "Stitching" %}selected{% endif %}>
+                            Stitching
+                        </option>
+
+                        <option value="Embroidery"
+                            {% if work.current_stage == "Embroidery" %}selected{% endif %}>
+                            Embroidery
+                        </option>
+
+                        <option value="Border Work"
+                            {% if work.current_stage == "Border Work" %}selected{% endif %}>
+                            Border Work
+                        </option>
+
+                        <option value="Finishing"
+                            {% if work.current_stage == "Finishing" %}selected{% endif %}>
+                            Finishing
+                        </option>
+
+                        <option value="Quality Checking"
+                            {% if work.current_stage == "Quality Checking" %}selected{% endif %}>
+                            Quality Checking
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- PROGRESS NOTE -->
+
+                <div class="form-group">
+
+                    <label for="progressNote">
+
+                        Progress Note
+
+                    </label>
+
+                    <textarea
+                        name="progress_note"
+                        id="progressNote"
+                        rows="5"
+                        placeholder="Describe the current progress..."
+                    >{{ work.progress_note|default:"" }}</textarea>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 MEDIA SECTION
+            ================================================== -->
+
+            <div class="section">
+
+                <div class="section-title">
+
+                    <div class="section-icon">
+                        <i class="fa-solid fa-photo-film"></i>
+                    </div>
+
+                    <div>
+
+                        <h2>
+                            Progress Media
+                        </h2>
+
+                        <p>
+                            Upload photos or videos showing the work
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="media-grid">
+
+
+                    <!-- PHOTO -->
+
+                    <div class="upload-box">
+
+                        <div class="upload-icon">
+                            <i class="fa-solid fa-image"></i>
+                        </div>
+
+                        <label for="progressPhoto">
+
+                            Progress Photo
+
+                        </label>
+
+                        <p>
+                            Upload an image of the current work
+                        </p>
+
+                        <input
+                            type="file"
+                            name="progress_photo"
+                            id="progressPhoto"
+                            accept="image/*"
+                        >
+
+                    </div>
+
+
+                    <!-- VIDEO -->
+
+                    <div class="upload-box">
+
+                        <div class="upload-icon">
+                            <i class="fa-solid fa-video"></i>
+                        </div>
+
+                        <label for="progressVideo">
+
+                            Progress Video
+
+                        </label>
+
+                        <p>
+                            Upload a short video of the work
+                        </p>
+
+                        <input
+                            type="file"
+                            name="progress_video"
+                            id="progressVideo"
+                            accept="video/*"
+                        >
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 DELIVERY / DELAY SECTION
+            ================================================== -->
+
+            <div class="section">
+
+                <div class="section-title">
+
+                    <div class="section-icon">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+
+                    <div>
+
+                        <h2>
+                            Schedule Update
+                        </h2>
+
+                        <p>
+                            Update the completion date if required
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- REVISED DATE -->
+
+                <div class="form-group">
+
+                    <label for="revisedDate">
+
+                        Revised Completion Date
+
+                    </label>
+
+                    <input
+                        type="date"
+                        name="revised_completion_date"
+                        id="revisedDate"
+                    >
+
+                </div>
+
+
+                <!-- DELAY REASON -->
+
+                <div class="form-group">
+
+                    <label for="delayReason">
+
+                        Delay Reason
+
+                    </label>
+
+                    <textarea
+                        name="delay_reason"
+                        id="delayReason"
+                        rows="4"
+                        placeholder="Enter delay reason if applicable..."
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 CURRENT WORK SUMMARY
+            ================================================== -->
+
+            <div class="summary-card">
+
+                <div class="summary-header">
+
+                    <i class="fa-solid fa-circle-info"></i>
+
+                    <strong>
+                        Current Work Information
+                    </strong>
+
+                </div>
+
+
+                <div class="summary-grid">
+
+                    <div>
+
+                        <span>
+                            Order
+                        </span>
+
+                        <strong>
+                            #{{ work.id }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Customer
+                        </span>
+
+                       <strong>
+                             {{ work.customer.customer_name }}
+                       </strong>
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Current Status
+                        </span>
+
+                        <strong class="status">
+
+                            {{ work.work_status }}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Current Progress
+                        </span>
+
+                        <strong id="summaryProgress">
+
+                            {{ work.progress|default:0 }}%
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 ACTION BUTTONS
+            ================================================== -->
+
+            <div class="form-actions">
+
+                <a href="{% url 'worker_dashboard' %}"
+                   class="btn-cancel">
+
+                    <i class="fa-solid fa-xmark"></i>
+
+                    Cancel
+
+                </a>
+
+
+                <button type="submit"
+                        class="btn-save">
+
+                    <i class="fa-solid fa-floppy-disk"></i>
+
+                    Save Progress
+
+                </button>
+
+            </div>
+
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script src="{% static 'js/update_progress.js' %}"></script>
+
+</body>
+
+</html>

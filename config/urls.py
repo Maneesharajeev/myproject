@@ -87,6 +87,48 @@ urlpatterns = [
     path('my_orderss/',views.my_orderss,name='my_orderss'),
     path("accept_order/<int:id>/",views.accept_order,name="accept_order" ),
     path("pendingw/",views.pendingw,name="pendingw"),
+    path("confirm_fabric_received/<int:id>/",views.confirm_fabric_received,name="confirm_fabric_received"),
+    path("start_work/<int:id>/",views.start_work,name="start_work"),
+    #  path("work_in_progress/<int:id>/",views.work_in_progress,name="work_in_progress"),
+     path("update_progress/<int:id>/",views.update_progress,name="update_progress"),
+     path("work_in_progress/",views.work_in_progress,name="work_in_progress"),
+    path('admin_workinprogress/',views.admin_workinprogress,name='admin_workinprogress'),
+     path(
+        "admin_notifications/",
+        views.admin_notifications,
+        name="admin_notifications"
+    ),
+
+     path(
+        "admin_notifications_respond/",
+        views.admin_notification_response,
+        name="admin_notification_response"
+    ),
+
+    path(
+        "admin_notifications_read/<int:notification_id>/",
+        views.mark_notification_read,
+        name="mark_notification_read"
+    ),
+
+    path(
+    "worker_notifications/",
+    views.worker_notifications,
+    name="worker_notifications"
+),
+
+
+    path(
+    "worker_send_message/",
+    views.worker_send_message,
+    name="worker_send_message"
+),
+
+path(
+    "worker_send_notifications/",
+    views.worker_send_notifications,
+    name="worker_send_notifications"
+),
 ]
 if settings.DEBUG:
     urlpatterns += static(

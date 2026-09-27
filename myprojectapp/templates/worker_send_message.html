@@ -1,0 +1,276 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Send Message | Fabroses</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{% static 'css/worker_send_message.css' %}">
+
+</head>
+
+<body>
+
+<div class="page-wrapper">
+
+    <!-- HEADER -->
+    <header class="top-header">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                <i class="fa-solid fa-scissors"></i>
+            </div>
+
+            <div>
+                <h2>FABROSES</h2>
+                <span>WORKER PORTAL</span>
+            </div>
+
+        </div>
+
+        <a href="{% url 'worker_notifications' %}"
+           class="back-btn">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Notifications
+
+        </a>
+
+    </header>
+
+
+    <!-- CONTENT -->
+    <main class="content">
+
+        <div class="page-heading">
+
+            <span class="small-title">
+                COMMUNICATION CENTER
+            </span>
+
+            <h1>Send Message</h1>
+
+            <p>
+                Send a message or request to the admin regarding your assigned preorder.
+            </p>
+
+        </div>
+
+
+        <!-- MESSAGE CARD -->
+        <div class="message-card">
+
+            <div class="card-header">
+
+                <div class="header-icon">
+                    <i class="fa-regular fa-message"></i>
+                </div>
+
+                <div>
+                    <h2>New Message</h2>
+
+                    <p>
+                        Contact the admin about an order or work-related issue.
+                    </p>
+                </div>
+
+            </div>
+
+
+             <form method="POST" action="{% url 'worker_send_notifications' %}">
+
+                {% csrf_token %}
+
+
+                <!-- ORDER -->
+                <div class="form-group">
+
+                    <label for="order">
+
+                        <i class="fa-solid fa-box"></i>
+
+                        Select Preorder
+
+                    </label>
+
+                    <select
+                        name="order_id"
+                        id="order"
+                        required
+                    >
+
+                        <option value="">
+                            -- Select Preorder --
+                        </option>
+
+                        {% for work in assigned_orders %}
+
+                            <option value="{{ work.customer.id }}">
+
+                                #{{ work.customer.order_id }}
+
+                                -
+                                {{ work.customer.customer_name }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- CURRENT STAGE -->
+                <div class="form-group">
+
+                    <label for="current_stage">
+
+                        <i class="fa-solid fa-list-check"></i>
+
+                        Current Stage
+
+                    </label>
+
+                    <select
+                        name="current_stage"
+                        id="current_stage"
+                        required
+                    >
+
+                        <option value="">
+                            -- Select Stage --
+                        </option>
+
+                        <option value="Design">
+                            Design
+                        </option>
+
+                        <option value="Fabric">
+                            Fabric
+                        </option>
+
+                        <option value="Cutting">
+                            Cutting
+                        </option>
+
+                        <option value="Stitching">
+                            Stitching
+                        </option>
+
+                        <option value="Embroidery">
+                            Embroidery
+                        </option>
+
+                        <option value="Finishing">
+                            Finishing
+                        </option>
+
+                        <option value="Packing">
+                            Packing
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- PROGRESS -->
+                <div class="form-group">
+
+                    <label for="progress">
+
+                        <i class="fa-solid fa-chart-line"></i>
+
+                        Current Progress
+
+                    </label>
+
+                    <div class="progress-input">
+
+                        <input
+                            type="number"
+                            name="progress"
+                            id="progress"
+                            min="0"
+                            max="100"
+                            value="0"
+                            required
+                        >
+
+                        <span>%</span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- MESSAGE -->
+                <div class="form-group">
+
+                    <label for="message">
+
+                        <i class="fa-solid fa-comment"></i>
+
+                        Your Message
+
+                    </label>
+
+                    <textarea
+                        name="message"
+                        id="message"
+                        rows="6"
+                        placeholder="Write your message to the admin..."
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <!-- BUTTONS -->
+                <div class="form-actions">
+
+                    <a
+                        href="{% url 'worker_notifications' %}"
+                        class="cancel-btn"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="send-btn"
+                    >
+
+                        <i class="fa-solid fa-paper-plane"></i>
+
+                        Send Message
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

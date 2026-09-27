@@ -1,8 +1,17 @@
+/* =========================================================
+   WORKER DASHBOARD JAVASCRIPT
+========================================================= */
+
+
+/* =========================================================
+   DOM READY
+========================================================= */
+
 document.addEventListener("DOMContentLoaded", function () {
 
-    // =====================================================
-    // TODAY'S DATE
-    // =====================================================
+    /* =====================================================
+       TODAY'S DATE
+    ===================================================== */
 
     const todayDate = document.getElementById("todayDate");
 
@@ -10,31 +19,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const today = new Date();
 
-        todayDate.textContent =
-            today.toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric"
-            });
+        todayDate.textContent = today.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
 
     }
 
 
-    // =====================================================
-    // NAVIGATION ACTIVE STATE
-    // =====================================================
+    /* =====================================================
+       NAVIGATION ACTIVE STATE
+    ===================================================== */
 
-    const navLinks =
-        document.querySelectorAll(".nav-link");
+    const navLinks = document.querySelectorAll(".nav-link");
 
     navLinks.forEach(function (link) {
 
         link.addEventListener("click", function () {
 
             navLinks.forEach(function (item) {
-
                 item.classList.remove("active");
-
             });
 
             link.classList.add("active");
@@ -43,19 +48,68 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+
+    /* =====================================================
+       CURRENT WORK PROGRESS BAR
+    ===================================================== */
+
+    const progressBars =
+        document.querySelectorAll(".progress-fill");
+
+    progressBars.forEach(function (bar) {
+
+        let progress =
+            parseInt(
+                bar.getAttribute("data-progress"),
+                10
+            );
+
+        /* ---------------------------------------------
+           DEFAULT
+        --------------------------------------------- */
+
+        if (isNaN(progress)) {
+            progress = 0;
+        }
+
+
+        /* ---------------------------------------------
+           LIMIT BETWEEN 0 AND 100
+        --------------------------------------------- */
+
+        progress = Math.max(0, Math.min(100, progress));
+
+
+        /* ---------------------------------------------
+           START FROM ZERO
+        --------------------------------------------- */
+
+        bar.style.width = "0%";
+
+
+        /* ---------------------------------------------
+           ANIMATE TO CURRENT PROGRESS
+        --------------------------------------------- */
+
+        setTimeout(function () {
+
+            bar.style.width = progress + "%";
+
+        }, 200);
+
+    });
+
 });
 
 
-// =========================================================
-// ACCEPT WORK
-// =========================================================
+/* =========================================================
+   ACCEPT WORK
+========================================================= */
 
 function acceptWork(orderId) {
 
     const confirmed = confirm(
-        "Do you want to accept work for " +
-        orderId +
-        "?"
+        "Do you want to accept work for " + orderId + "?"
     );
 
     if (!confirmed) {
@@ -63,193 +117,319 @@ function acceptWork(orderId) {
     }
 
     /*
-       Later connect this button to Django:
-
-       window.location.href =
-           "/worker/accept-work/" + orderId + "/";
-
+       Change this URL if your Django URL is different.
     */
 
-    alert(
-        "Work accepted successfully for " +
-        orderId
-    );
+    window.location.href =
+        "/accept_work/" + orderId + "/";
 
 }
 
 
-// =========================================================
-// REPORT ISSUE
-// =========================================================
+/* =========================================================
+   REPORT ISSUE
+========================================================= */
 
 function reportIssue(orderId) {
 
     const issue = prompt(
-        "Enter the issue for " +
-        orderId +
-        ":"
+        "Enter the issue for " + orderId + ":"
     );
 
     if (!issue || issue.trim() === "") {
-
         return;
-
     }
 
     /*
-       Later send issue to Django using
-       fetch() or a normal form POST.
+       You can connect this to Django later.
     */
 
-    alert(
-        "Issue reported successfully."
-    );
+    alert("Issue reported successfully.");
 
 }
 
 
-// =========================================================
-// OPEN PROGRESS MODAL
-// =========================================================
+/* =========================================================
+   PROGRESS MODAL
+========================================================= */
 
-function openProgressModal(orderId) {
+let selectedWorkId = null;
+
+
+/* =========================================================
+   OPEN PROGRESS MODAL
+========================================================= */
+
+function openProgressModal(workId, currentProgress = 0) {
+
+    console.log(
+        "Opening progress modal for work:",
+        workId
+    );
+
+    selectedWorkId = workId;
+
+
+    /* ---------------------------------------------
+       GET MODAL
+    --------------------------------------------- */
 
     const modal =
         document.getElementById("progressModal");
 
+    if (!modal) {
+
+        console.error(
+            "progressModal not found"
+        );
+
+        return;
+    }
+
+
+    /* ---------------------------------------------
+       GET FORM
+    --------------------------------------------- */
+
+    const form =
+        document.getElementById("progressForm");
+
+    if (!form) {
+
+        console.error(
+            "progressForm not found"
+        );
+
+        return;
+    }
+
+
+    /* ---------------------------------------------
+       RESET FORM
+    --------------------------------------------- */
+
+    form.reset();
+
+
+    /* ---------------------------------------------
+       DISPLAY WORK ID
+    --------------------------------------------- */
+
     const modalOrder =
         document.getElementById("modalOrder");
 
-    modalOrder.textContent =
-        "Order: " + orderId;
+    if (modalOrder) {
 
-    modal.dataset.orderId =
-        orderId;
+        modalOrder.innerText =
+            "Order: " + workId;
 
-    modal.classList.add("show");
+    }
+
+
+    /* ---------------------------------------------
+       PROGRESS RANGE
+    --------------------------------------------- */
+
+    const progressRange =
+        document.getElementById("progressRange");
+
+    const progressValue =
+        document.getElementById("progressValue");
+
+
+    let progress =
+        parseInt(currentProgress, 10);
+
+
+    if (isNaN(progress)) {
+        progress = 0;
+    }
+
+
+    progress =
+        Math.max(0, Math.min(100, progress));
+
+
+    if (progressRange) {
+
+        progressRange.value = progress;
+
+    }
+
+
+    if (progressValue) {
+
+        progressValue.innerText =
+            progress + "%";
+
+    }
+
+
+    /* ---------------------------------------------
+       SET FORM ACTION
+    --------------------------------------------- */
+
+    form.action =
+        "/update_progress/" + workId + "/";
+
+
+    form.method = "POST";
+
+
+    /* ---------------------------------------------
+       SHOW MODAL
+    --------------------------------------------- */
+
+    modal.classList.add("active");
 
 }
 
 
-// =========================================================
-// CLOSE PROGRESS MODAL
-// =========================================================
+/* =========================================================
+   CLOSE PROGRESS MODAL
+========================================================= */
 
 function closeProgressModal() {
 
     const modal =
         document.getElementById("progressModal");
 
-    modal.classList.remove("show");
+    if (modal) {
+
+        modal.classList.remove("active");
+
+    }
+
+    selectedWorkId = null;
 
 }
 
 
-// =========================================================
-// UPDATE RANGE VALUE
-// =========================================================
+/* =========================================================
+   UPDATE PROGRESS VALUE
+========================================================= */
 
 function updateProgressValue() {
 
-    const range =
+    const progressRange =
         document.getElementById("progressRange");
 
-    const value =
+    const progressValue =
         document.getElementById("progressValue");
 
-    value.textContent =
-        range.value + "%";
+
+    if (!progressRange || !progressValue) {
+        return;
+    }
+
+
+    progressValue.innerText =
+        progressRange.value + "%";
 
 }
 
 
-// =========================================================
-// SAVE PROGRESS
-// =========================================================
+/* =========================================================
+   SAVE PROGRESS
+========================================================= */
 
 function saveProgress(event) {
 
     event.preventDefault();
 
-    const modal =
-        document.getElementById("progressModal");
 
-    const orderId =
-        modal.dataset.orderId;
+    /* ---------------------------------------------
+       CHECK WORK ID
+    --------------------------------------------- */
 
-    const progress =
-        document.getElementById("progressRange").value;
+    if (!selectedWorkId) {
 
-    const stage =
-        document.getElementById("currentStage").value;
+        alert("Work ID is missing.");
 
-    const note =
-        document.getElementById("progressNote").value;
+        return;
 
-    const completionDate =
-        document.getElementById("completionDate").value;
-
-    const delayReason =
-        document.getElementById("delayReason").value;
+    }
 
 
-    /*
-       For now this is frontend only.
+    /* ---------------------------------------------
+       GET FORM
+    --------------------------------------------- */
 
-       Later you can submit these values
-       to your Django view.
-    */
-
-    console.log({
-        orderId: orderId,
-        progress: progress,
-        stage: stage,
-        note: note,
-        completionDate: completionDate,
-        delayReason: delayReason
-    });
+    const form =
+        document.getElementById("progressForm");
 
 
-    alert(
-        "Progress updated successfully for " +
-        orderId
-    );
+    if (!form) {
 
-    closeProgressModal();
+        alert("Progress form not found.");
+
+        return;
+
+    }
+
+
+    /* ---------------------------------------------
+       SET DJANGO URL
+    --------------------------------------------- */
+
+    form.action =
+        "/update_progress/" +
+        selectedWorkId +
+        "/";
+
+
+    form.method = "POST";
+
+
+    /* ---------------------------------------------
+       SUBMIT FORM
+    --------------------------------------------- */
+
+    form.submit();
 
 }
 
 
-// =========================================================
-// CLOSE MODAL WHEN CLICKING OUTSIDE
-// =========================================================
+/* =========================================================
+   CLOSE MODAL WHEN CLICKING OUTSIDE
+========================================================= */
 
-document.addEventListener("click", function (event) {
+document.addEventListener(
+    "click",
+    function (event) {
 
-    const modal =
-        document.getElementById("progressModal");
-
-    if (
-        event.target === modal
-    ) {
-
-        closeProgressModal();
-
-    }
-
-});
+        const modal =
+            document.getElementById("progressModal");
 
 
-// =========================================================
-// ESC KEY CLOSE MODAL
-// =========================================================
+        if (!modal) {
+            return;
+        }
 
-document.addEventListener("keydown", function (event) {
 
-    if (event.key === "Escape") {
+        if (event.target === modal) {
 
-        closeProgressModal();
+            closeProgressModal();
+
+        }
 
     }
+);
 
-});
+
+/* =========================================================
+   CLOSE MODAL WITH ESC KEY
+========================================================= */
+
+document.addEventListener(
+    "keydown",
+    function (event) {
+
+        if (event.key === "Escape") {
+
+            closeProgressModal();
+
+        }
+
+    }
+);

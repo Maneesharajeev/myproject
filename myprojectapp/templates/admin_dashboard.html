@@ -117,7 +117,7 @@
             </li>
 
             <li>
-                <a href="#">
+                <a href="{% url 'admin_notifications' %}">
                     <i class="fa-regular fa-bell"></i>
                     Notifications
 
@@ -341,10 +341,11 @@
 
             <div class="card-content">
                 <h6>In Progress</h6>
-                <h2 class="counter">96</h2>
-                <span class="text-primary">
-                    Active
-                </span>
+                <h2 class="counter">  {{ in_progress_orders }}</h2>
+                <a href="{% url 'admin_workinprogress' %}" class="view-link">
+                View All
+                <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
             </div>
 
         </div>
