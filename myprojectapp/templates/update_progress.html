@@ -220,6 +220,11 @@
                             Quality Checking
                         </option>
 
+                        <option value="Quality Checking"
+                            {% if work.current_stage == "Completed" %}selected{% endif %}>
+                            Completed
+                        </option>
+
                     </select>
 
                 </div>

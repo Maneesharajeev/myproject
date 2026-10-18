@@ -1,0 +1,609 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Settings | Fabroses</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/admin_settings.css' %}"
+    >
+</head>
+
+<body>
+
+<div class="settings-page">
+
+    <!-- PAGE HEADER -->
+    <div class="settings-header">
+        <div>
+            <h1>
+                <i class="fa-solid fa-gear"></i>
+                Settings
+            </h1>
+
+            <p>
+                Manage your Fabroses admin account and
+                application preferences.
+            </p>
+        </div>
+    </div>
+
+    <div class="settings-layout">
+
+        <!-- SETTINGS MENU -->
+        <div class="settings-menu">
+
+            <div class="menu-title">Settings</div>
+
+            <button type="button"
+                    class="settings-menu-item active"
+                    data-section="profileSection">
+                <i class="fa-solid fa-user"></i>
+                <span>Profile</span>
+            </button>
+
+            <button type="button"
+                    class="settings-menu-item"
+                    data-section="securitySection">
+                <i class="fa-solid fa-lock"></i>
+                <span>Security</span>
+            </button>
+
+            <button type="button"
+                    class="settings-menu-item"
+                    data-section="notificationSection">
+                <i class="fa-solid fa-bell"></i>
+                <span>Notifications</span>
+            </button>
+
+            <button type="button"
+                    class="settings-menu-item"
+                    data-section="systemSection">
+                <i class="fa-solid fa-desktop"></i>
+                <span>System</span>
+            </button>
+
+            <button type="button"
+                    class="settings-menu-item"
+                    data-section="accessSection">
+                <i class="fa-solid fa-user-shield"></i>
+                <span>Access</span>
+            </button>
+
+        </div>
+
+        <!-- SETTINGS CONTENT -->
+        <div class="settings-content">
+
+            <!-- =========================================
+                 PROFILE
+            ========================================== -->
+            <section class="settings-section active-section"
+                     id="profileSection">
+
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                    <div>
+                        <h2>Admin Profile</h2>
+                        <p>Manage your administrator information.</p>
+                    </div>
+                </div>
+
+                <form method="POST" action="{% url 'admin_settings' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="profile">
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label for="admin_name">Admin Name</label>
+
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-user"></i>
+                                <input
+                                    id="admin_name"
+                                    type="text"
+                                    name="admin_name"
+                                    value="{{ settings.admin_name }}"
+                                    placeholder="Enter admin name"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-envelope"></i>
+                                <input
+                                    id="email"
+                                    type="email"
+                                    name="email"
+                                    value="{{ settings.email }}"
+                                    placeholder="Enter email address"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-phone"></i>
+                                <input
+                                    id="phone"
+                                    type="text"
+                                    name="phone"
+                                    value="{{ settings.phone }}"
+                                    placeholder="Enter phone number"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="role">Role</label>
+
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <input
+                                    id="role"
+                                    type="text"
+                                    value="Administrator"
+                                    readonly
+                                >
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="save-button">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+
+            </section>
+
+            <!-- =========================================
+                 SECURITY
+            ========================================== -->
+            <section class="settings-section" id="securitySection">
+
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+
+                    <div>
+                        <h2>Security Settings</h2>
+                        <p>Manage your administrator security preferences.</p>
+                    </div>
+                </div>
+
+                <div class="settings-option">
+                    <div class="option-info">
+                        <div class="option-icon">
+                            <i class="fa-solid fa-key"></i>
+                        </div>
+
+                        <div>
+                            <strong>Change Password</strong>
+                            <span>Update your administrator password.</span>
+                        </div>
+                    </div>
+
+                    <button type="button"
+                            class="outline-button"
+                            onclick="changePassword()">
+                        Change
+                    </button>
+                </div>
+
+                <form method="POST" action="{% url 'admin_settings' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="security">
+
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <div class="option-icon">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+
+                            <div>
+                                <strong>Two Factor Authentication</strong>
+                                <span>Add an additional layer of account security.</span>
+                            </div>
+                        </div>
+
+                        <label class="toggle">
+                            <input
+                                type="checkbox"
+                                name="two_factor_auth"
+                                {% if settings.two_factor_auth %}checked{% endif %}
+                            >
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <div class="option-icon">
+                                <i class="fa-solid fa-laptop"></i>
+                            </div>
+
+                            <div>
+                                <strong>Login Session Protection</strong>
+                                <span>Protect active administrator sessions.</span>
+                            </div>
+                        </div>
+
+                        <label class="toggle">
+                            <input
+                                type="checkbox"
+                                name="login_session_protection"
+                                {% if settings.login_session_protection %}checked{% endif %}
+                            >
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="save-button">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Save Security Settings
+                        </button>
+                    </div>
+                </form>
+
+            </section>
+
+            <!-- =========================================
+                 NOTIFICATIONS
+            ========================================== -->
+            <section class="settings-section" id="notificationSection">
+
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+
+                    <div>
+                        <h2>Notification Preferences</h2>
+                        <p>Choose which Fabroses notifications you receive.</p>
+                    </div>
+                </div>
+
+                <form method="POST" action="{% url 'admin_settings' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="notifications">
+
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <div class="option-icon">
+                                <i class="fa-solid fa-bag-shopping"></i>
+                            </div>
+
+                            <div>
+                                <strong>New Preorder Notifications</strong>
+                                <span>Notify when a new preorder is received.</span>
+                            </div>
+                        </div>
+
+                        <label class="toggle">
+                            <input
+                                type="checkbox"
+                                name="new_preorder_notifications"
+                                {% if settings.new_preorder_notifications %}checked{% endif %}
+                            >
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <div class="option-icon">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+
+                            <div>
+                                <strong>Worker Status Updates</strong>
+                                <span>Receive updates about worker activities.</span>
+                            </div>
+                        </div>
+
+                        <label class="toggle">
+                            <input
+                                type="checkbox"
+                                name="worker_status_updates"
+                                {% if settings.worker_status_updates %}checked{% endif %}
+                            >
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <div class="option-icon">
+                                <i class="fa-solid fa-calendar-check"></i>
+                            </div>
+
+                            <div>
+                                <strong>Delivery Reminders</strong>
+                                <span>Receive reminders about upcoming deliveries.</span>
+                            </div>
+                        </div>
+
+                        <label class="toggle">
+                            <input
+                                type="checkbox"
+                                name="delivery_reminders"
+                                {% if settings.delivery_reminders %}checked{% endif %}
+                            >
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <div class="option-icon">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+
+                            <div>
+                                <strong>Urgent Attention Alerts</strong>
+                                <span>Alert when an order requires immediate attention.</span>
+                            </div>
+                        </div>
+
+                        <label class="toggle">
+                            <input
+                                type="checkbox"
+                                name="urgent_attention_alerts"
+                                {% if settings.urgent_attention_alerts %}checked{% endif %}
+                            >
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="save-button">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Save Notification Preferences
+                        </button>
+                    </div>
+                </form>
+
+            </section>
+
+            <!-- =========================================
+                 SYSTEM
+            ========================================== -->
+            <section class="settings-section" id="systemSection">
+
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fa-solid fa-desktop"></i>
+                    </div>
+
+                    <div>
+                        <h2>System Settings</h2>
+                        <p>Manage application preferences.</p>
+                    </div>
+                </div>
+
+                <form method="POST" action="{% url 'admin_settings' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="system">
+
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <div class="option-icon">
+                                <i class="fa-solid fa-language"></i>
+                            </div>
+
+                            <div>
+                                <strong>Language</strong>
+                                <span>Application display language.</span>
+                            </div>
+                        </div>
+
+                        <select name="language" class="small-select">
+                            <option value="English"
+                                {% if settings.language == "English" %}selected{% endif %}>
+                                English
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <div class="option-icon">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+
+                            <div>
+                                <strong>Time Zone</strong>
+                                <span>Time zone used by the application.</span>
+                            </div>
+                        </div>
+
+                        <select name="time_zone" class="small-select">
+                            <option value="Asia/Kolkata"
+                                {% if settings.time_zone == "Asia/Kolkata" %}selected{% endif %}>
+                                Asia/Kolkata
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <div class="option-icon">
+                                <i class="fa-solid fa-palette"></i>
+                            </div>
+
+                            <div>
+                                <strong>Theme</strong>
+                                <span>Current Fabroses application theme.</span>
+                            </div>
+                        </div>
+
+                        <span class="theme-badge">White &amp; Purple</span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="save-button">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Save System Settings
+                        </button>
+                    </div>
+                </form>
+
+            </section>
+
+            <!-- =========================================
+                 ACCESS
+            ========================================== -->
+            <section class="settings-section" id="accessSection">
+
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+
+                    <div>
+                        <h2>Access &amp; Permissions</h2>
+                        <p>Manage administrator access and permissions.</p>
+                    </div>
+                </div>
+
+                <div class="access-card">
+                    <div class="access-icon">
+                        <i class="fa-solid fa-shield"></i>
+                    </div>
+
+                    <div>
+                        <strong>Administrator Access</strong>
+                        <p>
+                            Full access to workers, preorders,
+                            assignments, reports and settings.
+                        </p>
+                    </div>
+
+                    <span class="access-badge">Full Access</span>
+                </div>
+
+                <form method="POST" action="{% url 'admin_settings' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="access">
+
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <div class="option-icon">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+
+                            <div>
+                                <strong>Worker Management</strong>
+                                <span>Add, edit and manage Fabroses workers.</span>
+                            </div>
+                        </div>
+
+                        <label class="toggle">
+                            <input
+                                type="checkbox"
+                                name="allow_worker_management"
+                                {% if settings.allow_worker_management %}checked{% endif %}
+                            >
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <div class="option-icon">
+                                <i class="fa-solid fa-box"></i>
+                            </div>
+
+                            <div>
+                                <strong>Order Management</strong>
+                                <span>Manage preorders and assignments.</span>
+                            </div>
+                        </div>
+
+                        <label class="toggle">
+                            <input
+                                type="checkbox"
+                                name="allow_order_management"
+                                {% if settings.allow_order_management %}checked{% endif %}
+                            >
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <div class="option-icon">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+
+                            <div>
+                                <strong>Reports &amp; Analytics</strong>
+                                <span>View order reports and business analytics.</span>
+                            </div>
+                        </div>
+
+                        <label class="toggle">
+                            <input
+                                type="checkbox"
+                                name="allow_reports_access"
+                                {% if settings.allow_reports_access %}checked{% endif %}
+                            >
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="save-button">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Save Access Settings
+                        </button>
+                    </div>
+                </form>
+
+            </section>
+
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/admin_settings.js' %}"></script>
+
+</body>
+</html>

@@ -38,8 +38,8 @@ urlpatterns = [
      path('admin/', admin.site.urls),
 
     # Open index.html first
-    path('', views.index, name='index'),
-     #path('', views.admin_dashboard, name='admin_dashboard'),
+    #path('', views.index, name='index'),
+     path('', views.admin_dashboard, name='admin_dashboard'),
 
     # Home page
     path('home/', views.home, name='home'),
@@ -93,17 +93,8 @@ urlpatterns = [
      path("update_progress/<int:id>/",views.update_progress,name="update_progress"),
      path("work_in_progress/",views.work_in_progress,name="work_in_progress"),
     path('admin_workinprogress/',views.admin_workinprogress,name='admin_workinprogress'),
-     path(
-        "admin_notifications/",
-        views.admin_notifications,
-        name="admin_notifications"
-    ),
-
-     path(
-        "admin_notifications_respond/",
-        views.admin_notification_response,
-        name="admin_notification_response"
-    ),
+    path("admin_notifications/",views.admin_notifications,name="admin_notifications"),
+    path("admin_notifications_respond/",views.admin_notification_response, name="admin_notification_response"),
 
     path(
         "admin_notifications_read/<int:notification_id>/",
@@ -128,6 +119,23 @@ path(
     "worker_send_notifications/",
     views.worker_send_notifications,
     name="worker_send_notifications"
+),
+
+path(
+    "completed_orders/",
+    views.completed_orders,
+    name="completed_orders"
+),
+
+path(
+    "admin_completed_orders/",
+    views.admin_completed_orders,
+    name="admin_completed_orders"
+),
+path(
+    "admin_settings/",
+    views.admin_settings,
+    name="admin_settings"
 ),
 ]
 if settings.DEBUG:

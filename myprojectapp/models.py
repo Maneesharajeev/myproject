@@ -489,3 +489,108 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.worker} - {self.order}"
+
+from django.db import models
+from django.contrib.auth.models import User
+
+
+class AdminSettings(models.Model):
+
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="admin"
+    )
+
+    # Profile settings
+    phone = models.CharField(max_length=20, blank=True, null=True)
+
+    # Security settings
+    two_factor_auth = models.BooleanField(default=True)
+    login_session_protection = models.BooleanField(default=True)
+
+    # Notification preferences
+    new_preorder_notifications = models.BooleanField(default=True)
+    worker_status_updates = models.BooleanField(default=True)
+    delivery_reminders = models.BooleanField(default=True)
+    urgent_attention_alerts = models.BooleanField(default=True)
+
+    # System settings
+    theme = models.CharField(
+        max_length=10,
+        choices=[
+            ("light", "Light"),
+            ("dark", "Dark"),
+        ],
+        default="light"
+    )
+
+    date_format = models.CharField(
+        max_length=20,
+        default="DD-MM-YYYY"
+    )
+
+    # Access settings
+    allow_worker_management = models.BooleanField(default=True)
+    allow_order_management = models.BooleanField(default=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.user.username
+
+
+from django.db import models
+from django.contrib.auth.models import User
+
+
+class AdminProfile(models.Model):
+
+    # Link profile to a Django user
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="admin_profile"
+    )
+
+    # Personal information
+    name = models.CharField(max_length=100)
+    email = models.EmailField(unique=True)
+    phone = models.CharField(max_length=15, blank=True)
+
+    # Profile image
+    image = models.ImageField(
+        upload_to="admin_profiles/",
+        blank=True,
+        null=True
+    )
+
+    # Additional information
+    address = models.TextField(blank=True)
+    gender = models.CharField(
+        max_length=20,
+        blank=True
+    )
+    date_of_birth = models.DateField(
+        blank=True,
+        null=True
+    )
+
+    # Account information
+    role = models.CharField(
+        max_length=50,
+        default="Administrator"
+    )
+    is_active = models.BooleanField(default=True)
+
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = "Admin Profile"
+        verbose_name_plural = "Admin Profiles"
+

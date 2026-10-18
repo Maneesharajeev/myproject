@@ -1,0 +1,721 @@
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: #f7f5fb;
+    color: #292333;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+
+/* =========================================================
+   MAIN PAGE
+========================================================= */
+
+.completed-page {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 35px 45px 50px;
+}
+
+
+/* =========================================================
+   PAGE HEADING
+========================================================= */
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.page-heading h1 {
+    margin: 0;
+    color: #54208f;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.page-heading h1 i {
+    margin-right: 10px;
+}
+
+.page-heading p {
+    margin: 8px 0 0;
+    color: #777;
+    font-size: 15px;
+}
+
+
+/* =========================================================
+   COMPLETED SUMMARY
+========================================================= */
+
+.completed-summary {
+    min-width: 180px;
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 16px 22px;
+
+    background: #ffffff;
+
+    border: 1px solid #e7dff1;
+    border-radius: 14px;
+
+    box-shadow: 0 5px 18px rgba(89, 42, 139, 0.08);
+}
+
+.summary-icon {
+    width: 45px;
+    height: 45px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    background: #f0e7fa;
+    color: #6f42c1;
+
+    font-size: 19px;
+}
+
+.completed-summary span {
+    display: block;
+
+    color: #777;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.completed-summary strong {
+    display: block;
+
+    margin-top: 2px;
+
+    color: #4e2382;
+    font-size: 25px;
+    line-height: 1;
+}
+
+
+/* =========================================================
+   FILTER BOX
+========================================================= */
+
+.filter-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    background: #ffffff;
+
+    border: 1px solid #e8e0f1;
+    border-radius: 14px;
+
+    padding: 14px 16px;
+
+    margin-bottom: 25px;
+
+    box-shadow: 0 4px 15px rgba(89, 42, 139, 0.06);
+}
+
+
+/* Search */
+
+.search-wrapper {
+    position: relative;
+    flex: 1;
+}
+
+.search-wrapper i {
+    position: absolute;
+
+    left: 16px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    color: #8c78a5;
+}
+
+.search-wrapper input {
+    width: 100%;
+
+    height: 46px;
+
+    border: 1px solid #ddd4e8;
+    border-radius: 10px;
+
+    padding: 0 15px 0 45px;
+
+    outline: none;
+
+    font-size: 14px;
+
+    color: #342b3d;
+
+    transition: 0.2s;
+}
+
+.search-wrapper input:focus {
+    border-color: #7b2ff7;
+
+    box-shadow:
+        0 0 0 3px rgba(123, 47, 247, 0.08);
+}
+
+
+/* Date Filter */
+
+.date-filter {
+    position: relative;
+
+    min-width: 210px;
+}
+
+.date-filter i {
+    position: absolute;
+
+    left: 14px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    color: #765398;
+
+    pointer-events: none;
+}
+
+.date-filter select {
+    width: 100%;
+    height: 46px;
+
+    border: 1px solid #ddd4e8;
+    border-radius: 10px;
+
+    background: #ffffff;
+
+    padding: 0 12px 0 40px;
+
+    color: #51475d;
+
+    font-size: 14px;
+
+    outline: none;
+
+    cursor: pointer;
+}
+
+.date-filter select:focus {
+    border-color: #7b2ff7;
+}
+
+
+/* =========================================================
+   ORDERS GRID
+========================================================= */
+
+.orders-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 22px;
+}
+
+
+/* =========================================================
+   ORDER CARD
+========================================================= */
+
+.order-card {
+    background: #ffffff;
+
+    border: 1px solid #e7dff0;
+    border-radius: 16px;
+
+    padding: 23px;
+
+    box-shadow:
+        0 5px 18px rgba(75, 39, 111, 0.07);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.order-card:hover {
+    transform: translateY(-3px);
+
+    border-color: #d4bceb;
+
+    box-shadow:
+        0 10px 28px rgba(75, 39, 111, 0.12);
+}
+
+
+/* =========================================================
+   CARD TOP
+========================================================= */
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding-bottom: 17px;
+
+    border-bottom: 1px solid #eee9f3;
+}
+
+.order-id {
+    color: #4f2383;
+
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.completed-badge {
+    display: inline-flex;
+
+    align-items: center;
+    gap: 6px;
+
+    padding: 6px 10px;
+
+    background: #f0eafa;
+    color: #6633a0;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.completed-badge i {
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   CUSTOMER
+========================================================= */
+
+.customer-section {
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    margin: 20px 0;
+}
+
+.customer-avatar {
+    width: 45px;
+    height: 45px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            135deg,
+            #7b2ff7,
+            #5f1dcc
+        );
+
+    color: #ffffff;
+
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.customer-info strong {
+    display: block;
+
+    color: #302738;
+
+    font-size: 15px;
+}
+
+.customer-info span {
+    display: block;
+
+    margin-top: 2px;
+
+    color: #999;
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   DETAILS
+========================================================= */
+
+.details-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    padding: 15px 0;
+
+    border-top: 1px solid #f0edf3;
+    border-bottom: 1px solid #f0edf3;
+}
+
+.detail-row {
+    display: flex;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+    font-size: 13px;
+}
+
+.detail-row span {
+    color: #85808b;
+}
+
+.detail-row strong {
+    color: #41374b;
+
+    font-weight: 600;
+
+    text-align: right;
+}
+
+
+/* =========================================================
+   WORK DETAILS
+========================================================= */
+
+.work-details {
+    margin-top: 18px;
+}
+
+.work-details h6 {
+    margin: 0 0 7px;
+
+    color: #543179;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.work-details p {
+    margin: 0;
+
+    color: #77717e;
+
+    font-size: 13px;
+
+    line-height: 1.6;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   SUCCESS MESSAGE
+========================================================= */
+
+.success-message {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-top: 17px;
+
+    padding: 10px 12px;
+
+    background: #f6f1fb;
+
+    border-radius: 9px;
+
+    color: #633497;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.success-message i {
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.card-actions {
+    display: flex;
+
+    gap: 10px;
+
+    margin-top: 18px;
+}
+
+.card-actions button {
+    flex: 1;
+
+    height: 42px;
+
+    border-radius: 9px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+
+/* View Details */
+
+.details-btn {
+    background: #ffffff;
+
+    border: 1px solid #cfc2dd;
+
+    color: #5b3a76;
+}
+
+.details-btn:hover {
+    background: #f7f2fb;
+
+    border-color: #9c7abb;
+}
+
+
+/* Timeline */
+
+.timeline-btn {
+    border: 1px solid #6f42c1;
+
+    background: #6f42c1;
+
+    color: #ffffff;
+}
+
+.timeline-btn:hover {
+    background: #59309e;
+
+    border-color: #59309e;
+}
+
+.card-actions button i {
+    margin-right: 6px;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.empty-state {
+    grid-column: 1 / -1;
+
+    text-align: center;
+
+    background: #ffffff;
+
+    border: 1px solid #e7dff0;
+
+    border-radius: 16px;
+
+    padding: 60px 20px;
+}
+
+.empty-icon {
+    width: 65px;
+    height: 65px;
+
+    margin: 0 auto 15px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #f0e8f8;
+
+    color: #7543a6;
+
+    border-radius: 50%;
+
+    font-size: 25px;
+}
+
+.empty-state h3 {
+    margin: 0;
+
+    color: #4e3c5d;
+
+    font-size: 20px;
+}
+
+.empty-state p {
+    margin: 8px 0 0;
+
+    color: #8b858f;
+
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   NO SEARCH RESULTS
+========================================================= */
+
+.no-results {
+    margin-top: 25px;
+
+    padding: 45px 20px;
+
+    text-align: center;
+
+    background: #ffffff;
+
+    border: 1px solid #e7dff0;
+
+    border-radius: 16px;
+}
+
+.no-results-icon {
+    width: 55px;
+    height: 55px;
+
+    margin: 0 auto 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #f0e8f8;
+
+    color: #70429c;
+
+    font-size: 20px;
+}
+
+.no-results h3 {
+    margin: 0;
+
+    color: #4e3c5d;
+
+    font-size: 18px;
+}
+
+.no-results p {
+    margin-top: 7px;
+
+    color: #88818e;
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   HIDDEN CARD
+========================================================= */
+
+.order-card.hidden {
+    display: none;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1000px) {
+
+    .orders-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .completed-page {
+        padding: 25px 18px 40px;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .completed-summary {
+        width: 100%;
+    }
+
+    .filter-box {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .date-filter {
+        width: 100%;
+    }
+
+}
+
+
+@media (max-width: 500px) {
+
+    .page-heading h1 {
+        font-size: 24px;
+    }
+
+    .order-card {
+        padding: 18px;
+    }
+
+    .card-top {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .card-actions {
+        flex-direction: column;
+    }
+
+    .card-actions button {
+        width: 100%;
+    }
+
+}

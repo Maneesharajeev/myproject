@@ -698,7 +698,7 @@ def worker_dashboard(request):
     current_work = assigned_Work.objects.filter(
         worker=worker,
         work_status__in=[
-            "Accepted by Worker",
+            
             "Work Started",
             "Work In Progress",
             "In Progress"
@@ -1933,7 +1933,7 @@ def pendingw(request):
 
     pending_orders = assigned_Work.objects.filter(
         worker=worker,
-        work_status="Work Started"
+        work_status="Accepted by Worker"
     ).select_related(
         "worker",
         "customer"
@@ -2734,7 +2734,7 @@ def work_in_progress(request):
 
     works = assigned_Work.objects.filter(
         worker=worker,
-        work_status="Work In Progress"
+        work_status="In Progress"
     ).select_related(
         "worker",
         "customer"
@@ -2831,61 +2831,83 @@ from datetime import date, timedelta
 from .models import WorkerProgressDetails
 
 
+from datetime import date, timedelta
+
+from django.shortcuts import render
+from django.db.models import Avg
+
+from .models import assigned_Work, WorkerProgressDetails
+
 
 def admin_workinprogress(request):
 
     # ---------------------------------------------------------
-    # GET ONLY THE LATEST PROGRESS RECORD FOR EACH ASSIGNED WORK
+    # GET ONLY WORKS THAT ARE CURRENTLY IN PROGRESS
+    # FROM assigned_Work TABLE
     # ---------------------------------------------------------
 
-    latest_progress_id = (
-        WorkerProgressDetails.objects
-        .filter(
-            assigned_work_id=OuterRef('assigned_work_id')
-        )
-        .order_by(
-            '-updated_at',
-            '-id'
-        )
-        .values('id')[:1]
-    )
-
-    progress_details = (
-        WorkerProgressDetails.objects
+    in_progress_works = (
+        assigned_Work.objects
         .select_related(
-            'order',
-            'worker',
-            'assigned_work'
+            'customer',
+            'worker'
         )
         .filter(
-            id=Subquery(latest_progress_id)
+            work_status="In Progress"
         )
-        .order_by('-updated_at')
+        .order_by('-assigned_date')
     )
 
 
     # ---------------------------------------------------------
-    # ACTIVE WORK
+    # ACTIVE WORK COUNT
     # ---------------------------------------------------------
 
-    active_count = progress_details.filter(
-        progress__lt=100
-    ).count()
+    active_count = in_progress_works.count()
+
+
+    # ---------------------------------------------------------
+    # GET LATEST PROGRESS FOR THESE WORKS
+    # ---------------------------------------------------------
+
+    progress_details = []
+
+    for work in in_progress_works:
+
+        latest_progress = (
+            WorkerProgressDetails.objects
+            .filter(
+                assigned_work=work
+            )
+            .order_by(
+                '-updated_at',
+                '-id'
+            )
+            .first()
+        )
+
+        progress_details.append({
+            'work': work,
+            'progress': latest_progress
+        })
 
 
     # ---------------------------------------------------------
     # AVERAGE PROGRESS
     # ---------------------------------------------------------
 
-    average_progress = (
-        progress_details
-        .filter(progress__lt=100)
-        .aggregate(
-            avg=Avg('progress')
-        )['avg'] or 0
-    )
+    progress_values = [
+        item['progress'].progress
+        for item in progress_details
+        if item['progress'] is not None
+    ]
 
-    average_progress = round(average_progress)
+    if progress_values:
+        average_progress = round(
+            sum(progress_values) / len(progress_values)
+        )
+    else:
+        average_progress = 0
 
 
     # ---------------------------------------------------------
@@ -2893,11 +2915,11 @@ def admin_workinprogress(request):
     # ---------------------------------------------------------
 
     today = date.today()
+
     next_week = today + timedelta(days=7)
 
-    due_soon_count = progress_details.filter(
-        progress__lt=100,
-        assigned_work__expected_completion_date__range=[
+    due_soon_count = in_progress_works.filter(
+        expected_completion_date__range=[
             today,
             next_week
         ]
@@ -2908,12 +2930,17 @@ def admin_workinprogress(request):
     # DELAYED WORK
     # ---------------------------------------------------------
 
-    delayed_count = progress_details.filter(
-        progress__lt=100,
-        delay_reason__isnull=False
-    ).exclude(
-        delay_reason=''
-    ).count()
+    delayed_count = 0
+
+    for item in progress_details:
+
+        latest_progress = item['progress']
+
+        if (
+            latest_progress
+            and latest_progress.delay_reason
+        ):
+            delayed_count += 1
 
 
     # ---------------------------------------------------------
@@ -3576,4 +3603,137 @@ def worker_send_notifications(request):
         request,
         "worker_send_message.html",
         context
+    )
+
+
+from django.shortcuts import render, redirect, get_object_or_404
+
+from .models import Workers, assigned_Work
+
+
+def completed_orders(request):
+
+    # -------------------------------------------------
+    # Get logged-in worker
+    # -------------------------------------------------
+    worker_id = request.session.get("worker_id")
+
+    if not worker_id:
+        return redirect("/login/")
+
+
+    # -------------------------------------------------
+    # Get worker
+    # -------------------------------------------------
+    worker = get_object_or_404(
+        Workers,
+        id=worker_id
+    )
+
+
+    # -------------------------------------------------
+    # Get completed orders for this worker
+    # -------------------------------------------------
+    completed_orders = (
+        assigned_Work.objects
+        .filter(
+            worker=worker,
+            work_status="Work Completed"
+        )
+        .select_related(
+            "customer",
+            "worker"
+        )
+        .order_by("-completion_date")
+    )
+
+
+    # -------------------------------------------------
+    # Send data to template
+    # -------------------------------------------------
+    context = {
+        "worker": worker,
+        "completed_orders": completed_orders,
+    }
+
+
+    return render(
+        request,
+        "completed_orders.html",
+        context
+    )
+
+from django.shortcuts import render
+from .models import assigned_Work, Workers
+
+
+def admin_completed_orders(request):
+
+    completed_orders = (
+        assigned_Work.objects
+        .filter(
+            work_status="Work Completed"
+        )
+        .select_related(
+            "customer",
+            "worker"
+        )
+        .order_by("-id")
+    )
+
+    workers = Workers.objects.all().order_by("name")
+
+    context = {
+        "completed_orders": completed_orders,
+        "workers": workers,
+    }
+
+    return render(
+        request,
+        "admin_completed_orders.html",
+        context
+    )
+
+from django.shortcuts import render, redirect
+from django.contrib.auth.models import User
+from .models import AdminSettings
+
+
+def admin_settings(request):
+    user = User.objects.first()
+
+    if user is None:
+        user = User.objects.create_user(
+            username="admin",
+            password=None
+        )
+
+    settings, created = AdminSettings.objects.get_or_create(
+        user=user
+    )
+
+    if request.method == "POST":
+        section = request.POST.get("section", "profile")
+
+        if section == "profile":
+            settings.admin_name = request.POST.get(
+                "admin_name", ""
+            ).strip()
+
+            settings.email = request.POST.get(
+                "email", ""
+            ).strip()
+
+            settings.phone = request.POST.get(
+                "phone", ""
+            ).strip()
+
+            settings.save()
+
+        return redirect("admin_settings")
+
+    return render(
+        request,
+        "admin_settings.html",
+        {"settings": settings}
     )
