@@ -66,13 +66,13 @@ urlpatterns = [
     path('loginaction/',views.loginaction,name='loginaction'),
     path('neworders/<int:id>/',views.neworders,name='neworders'),
     path('accept_order/<int:id>/', views.accept_order),
-    path('completed_order/<int:id>/', views.completed_order,name='completed_order'),
-     path('completed_orders/<int:id>/', views.completed_orders,name='completed_orders'),
-    path('completedorders/',views.completedorders),
+    #path('completed_order/<int:id>/', views.completed_order,name='completed_order'),
+     #path('completed_orders/<int:id>/', views.completed_orders,name='completed_orders'),
+    #path('completedorders/',views.completedorders),
     path('trackorder/',views.trackorder,name='trackorder'),
     path('worker_order/<int:worker_id>/',views.worker_order,name='worker_order'),
     path('current_order/<int:id>/',views.current_order,name='current_order'),
-    path('completed_order/<int:id>/',views.completed_order,name='completed_order'),
+    #path('completed_order/<int:id>/',views.completed_order,name='completed_order'),
     path('completed_ordert/<int:id>/',views.completed_ordert,name='completed_ordert'),
     path('editworker/<int:id>/', views.editworker, name='editworker'),
     path('update_worker/<int:id>/', views.update_worker,name='update_worker'),
@@ -95,12 +95,7 @@ urlpatterns = [
     path('admin_workinprogress/',views.admin_workinprogress,name='admin_workinprogress'),
     path("admin_notifications/",views.admin_notifications,name="admin_notifications"),
     path("admin_notifications_respond/",views.admin_notification_response, name="admin_notification_response"),
-
-    path(
-        "admin_notifications_read/<int:notification_id>/",
-        views.mark_notification_read,
-        name="mark_notification_read"
-    ),
+    path("admin_notifications_read/<int:notification_id>/",views.mark_notification_read,name="mark_notification_read"),
 
     path(
     "worker_notifications/",
@@ -136,6 +131,17 @@ path(
     "admin_settings/",
     views.admin_settings,
     name="admin_settings"
+),
+path(
+        "admin_myprofile/",
+        views.admin_myprofile,
+        name="admin_myprofile"
+    ),
+
+path(
+    "worker_completed_details/<int:id>/",
+    views.worker_completed_details,
+    name="worker_completed_details"
 ),
 ]
 if settings.DEBUG:

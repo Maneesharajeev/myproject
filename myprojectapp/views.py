@@ -653,6 +653,7 @@ def worker_dashboard(request):
         worker=worker
     ).exclude(
         work_status="Cancelled"
+        
     ).count()
 
     # =====================================================
@@ -661,7 +662,8 @@ def worker_dashboard(request):
 
     pending_orders = assigned_Work.objects.filter(
         worker=worker,
-        work_status="Assigned"
+         work_status__in=[
+                    "Accepted by Worker","Assigned" ]
     ).count()
 
     # =====================================================
@@ -671,7 +673,7 @@ def worker_dashboard(request):
     in_progress_orders = assigned_Work.objects.filter(
         worker=worker,
         work_status__in=[
-            "Accepted by Worker",
+           
             "Work Started",
             "Work In Progress",
             "In Progress"
@@ -1836,7 +1838,7 @@ def my_orderss(request):
 
     assigned_works = assigned_Work.objects.filter(
         worker=worker,
-        work_status="Assigned"
+        work_status__in=["Assigned", "Fabric Sent"]
     ).select_related(
         "customer",
         "worker"
@@ -3736,4 +3738,178 @@ def admin_settings(request):
         request,
         "admin_settings.html",
         {"settings": settings}
+    )
+
+
+
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from django.contrib.auth.models import User
+from django.db import IntegrityError
+
+from .models import AdminProfile
+
+
+def admin_myprofile(request):
+    # Get the existing administrator user
+    user = User.objects.first()
+
+    if user is None:
+        messages.error(
+            request,
+            "No administrator user exists. Please create a user first."
+        )
+        return redirect("home")
+
+    # Get or create the administrator's profile
+    profile, created = AdminProfile.objects.get_or_create(
+        user=user,
+        defaults={
+            "name": user.get_full_name() or user.username,
+            "email": user.email or f"{user.username}@fabroses.local",
+            "phone": "",
+        }
+    )
+
+    if request.method == "POST":
+        name = request.POST.get("admin_name", "").strip()
+        email = request.POST.get("email", "").strip()
+        phone = request.POST.get("phone", "").strip()
+
+        if not name or not email:
+            messages.error(
+                request,
+                "Name and email are required."
+            )
+            return redirect("admin_myprofile")
+
+        # Check whether another profile uses this email
+        if AdminProfile.objects.filter(
+            email=email
+        ).exclude(pk=profile.pk).exists():
+            messages.error(
+                request,
+                "This email address is already in use."
+            )
+            return redirect("admin_myprofile")
+
+        profile.name = name
+        profile.email = email
+        profile.phone = phone
+
+        # Save optional profile fields if they exist in your model
+        if hasattr(profile, "gender"):
+            profile.gender = request.POST.get("gender", "").strip()
+
+        if hasattr(profile, "address"):
+            profile.address = request.POST.get("address", "").strip()
+
+        if hasattr(profile, "date_of_birth"):
+            profile.date_of_birth = (
+                request.POST.get("date_of_birth") or None
+            )
+
+        # Update image only when a new image is uploaded
+        uploaded_image = request.FILES.get("image")
+
+        if uploaded_image:
+            if uploaded_image.size > 5 * 1024 * 1024:
+                messages.error(
+                    request,
+                    "The profile image must be smaller than 5 MB."
+                )
+                return redirect("admin_myprofile")
+
+            if uploaded_image.content_type not in (
+                "image/jpeg",
+                "image/png",
+                "image/webp",
+            ):
+                messages.error(
+                    request,
+                    "Upload a JPG, PNG, or WEBP image."
+                )
+                return redirect("admin_myprofile")
+
+            if hasattr(profile, "image"):
+                profile.image = uploaded_image
+
+        try:
+            profile.save()
+        except IntegrityError:
+            messages.error(
+                request,
+                "Could not save the profile. Check that the email is unique."
+            )
+            return redirect("admin_myprofile")
+
+        messages.success(
+            request,
+            "Admin profile updated successfully."
+        )
+        return redirect("admin_myprofile")
+
+    return render(
+        request,
+        "admin_myprofile.html",
+        {
+            "profile": profile,
+        }
+    )
+from django.shortcuts import render, get_object_or_404, redirect
+
+from .models import (
+    Workers,
+    assigned_Work,
+    WorkerProgressDetails
+)
+
+
+def worker_completed_details(request, id):
+
+    # Get logged-in worker
+    worker_id = request.session.get("worker_id")
+
+    if not worker_id:
+        return redirect("/")
+
+    worker = get_object_or_404(
+        Workers,
+        id=worker_id
+    )
+
+    # Completed work statuses
+    completed_statuses = [
+        "Work Completed",
+        "Ready for Delivery",
+        "Delivered",
+    ]
+
+    # Get completed work assigned to this worker
+    work = get_object_or_404(
+        assigned_Work.objects.select_related(
+            "customer",
+            "worker"
+        ),
+        id=id,
+        worker=worker,
+        work_status__in=completed_statuses
+    )
+
+    # Get progress history for this worker and this work
+    progress_updates = WorkerProgressDetails.objects.filter(
+        assigned_work=work,
+        worker=worker
+    ).order_by("-updated_at")
+
+    context = {
+        "worker": worker,
+        "work": work,
+        "progress_updates": progress_updates,
+    }
+
+    return render(
+        request,
+        "worker_completed_details.html",
+        context
     )

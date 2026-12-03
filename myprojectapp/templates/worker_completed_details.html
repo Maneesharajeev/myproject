@@ -1,0 +1,528 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Completed Order Details | Fabroses</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{% static 'css/worker_completed_details.css' %}">
+</head>
+
+<body>
+
+<header class="details-header">
+
+    <div class="brand">
+        FABROSES
+        <small>WORKER PORTAL</small>
+    </div>
+
+    <a href="{% url 'completed_orders' %}" class="back-btn">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Completed Orders
+    </a>
+
+</header>
+
+
+<main class="details-container">
+
+    <div class="page-heading">
+        <h1>Completed Order Details</h1>
+        <p>View the details of your completed work.</p>
+    </div>
+
+
+    <section class="details-card">
+
+        <div class="details-card-header">
+
+            <div class="order-id">
+                Order #{{ work.customer.order_id }}
+            </div>
+
+            <span class="status-badge">
+                <i class="fa-solid fa-circle-check"></i>
+                {{ work.work_status }}
+            </span>
+
+        </div>
+
+
+        <div class="details-card-body">
+
+            <!-- CUSTOMER INFORMATION -->
+
+            <h2 class="section-title">
+                Customer Information
+            </h2>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <label>Customer Name</label>
+                    <strong>{{ work.customer.customer_name }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Customer Phone</label>
+                    <strong>{{ work.customer.customer_phone }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Customer Address</label>
+                    <strong>{{ work.customer.address }}</strong>
+                </div>
+
+            </div>
+
+
+            <hr class="section-divider">
+
+
+            <!-- PRODUCT INFORMATION -->
+
+            <h2 class="section-title">
+                Product Information
+            </h2>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <label>Product Code</label>
+                    <strong>{{ work.customer.product_code }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Product Description</label>
+                    <strong>{{ work.customer.product_description }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Fabric Type</label>
+                    <strong>{{ work.customer.fabric_type }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Design / Work Details</label>
+                    <strong>{{ work.customer.design_work_details }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Order Received Date</label>
+                    <strong>
+                        {{ work.customer.order_received_date|date:"d M Y" }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Promised Delivery Date</label>
+                    <strong>
+                        {{ work.customer.promised_delivery_date|date:"d M Y" }}
+                    </strong>
+                </div>
+
+            </div>
+
+
+            <hr class="section-divider">
+
+
+            <!-- WORKER INFORMATION -->
+
+            <h2 class="section-title">
+                Worker Details
+            </h2>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <label>Assigned Worker</label>
+                    <strong>{{ work.worker.name }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Work Type</label>
+                    <strong>{{ work.work_type|default:"-" }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Fabric Quantity</label>
+                    <strong>{{ work.fabric_quantity|default:"-" }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Fabric Details</label>
+                    <strong>{{ work.fabric_details|default:"-" }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Fabric Sent Date</label>
+                    <strong>
+                        {{ work.fabric_sent_date|date:"d M Y"|default:"-" }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Assigned Date</label>
+                    <strong>
+                        {{ work.assigned_date|date:"d M Y" }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Expected Completion Date</label>
+                    <strong>
+                        {{ work.expected_completion_date|date:"d M Y" }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Actual Completion Date</label>
+                    <strong>
+                        {{ work.completion_date|date:"d M Y"|default:"Not recorded" }}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Priority</label>
+                    <strong>{{ work.priority }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Payment Status</label>
+                    <strong>{{ work.payment_status }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Assigned By</label>
+                    <strong>{{ work.assigned_by }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Work Remarks</label>
+                    <strong>{{ work.remarks|default:"No remarks" }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Special Instructions</label>
+                    <strong>
+                        {{ work.special_instructions|default:"No special instructions" }}
+                    </strong>
+                </div>
+
+            </div>
+
+
+            <!-- CUSTOMER NOTES -->
+
+            {% if work.customer.customer_notes %}
+
+            <hr class="section-divider">
+
+            <h2 class="section-title">
+                Customer Notes
+            </h2>
+
+            <div class="detail-item full-width">
+                <strong>{{ work.customer.customer_notes }}</strong>
+            </div>
+
+            {% endif %}
+
+
+            <!-- CUSTOMER REFERENCE IMAGE -->
+
+            {% if work.customer.reference_image %}
+
+            <hr class="section-divider">
+
+            <div class="image-section">
+
+                <h2 class="section-title">
+                    Customer Reference Design
+                </h2>
+
+                <img src="{{ work.customer.reference_image.url }}"
+                     alt="Customer reference design">
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- WORK REFERENCE IMAGE -->
+
+            {% if work.work_reference_image %}
+
+            <hr class="section-divider">
+
+            <div class="image-section">
+
+                <h2 class="section-title">
+                    Work Reference Image
+                </h2>
+
+                <img src="{{ work.work_reference_image.url }}"
+                     alt="Work reference image">
+
+            </div>
+
+            {% endif %}
+   
+            <!-- ==========================================
+     WORK PROGRESS HISTORY
+========================================== -->
+
+<hr class="section-divider">
+
+<section class="progress-history-section">
+
+    <div class="progress-history-header">
+
+        <div>
+            <h2>
+                <i class="fa-solid fa-chart-line"></i>
+                Work Progress History
+            </h2>
+
+            <p>
+                Track the progress updates recorded for this completed work.
+            </p>
+        </div>
+
+        <span class="progress-update-count">
+            {{ progress_updates|length }} Updates
+        </span>
+
+    </div>
+
+
+    {% if progress_updates %}
+
+        <div class="progress-history-list">
+
+            {% for update in progress_updates %}
+
+                <div class="progress-history-card">
+
+                    <!-- Progress stage and date -->
+
+                    <div class="progress-card-header">
+
+                        <div class="progress-stage">
+
+                            <span class="progress-stage-icon">
+                                <i class="fa-solid fa-check-circle"></i>
+                            </span>
+
+                            <div>
+                                <h3>
+                                    {{ update.current_stage|default:"Progress Update" }}
+                                </h3>
+
+                                <p>
+                                    {{ update.updated_at|date:"d M Y" }}
+                                    at
+                                    {{ update.updated_at|time:"h:i A" }}
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="progress-percentage">
+                            {{ update.progress }}%
+                        </div>
+
+                    </div>
+
+
+                    <!-- Progress bar -->
+
+                    <div class="progress-bar-container">
+                    <div class="progress-percentage">
+    {{ update.progress }}%
+</div>
+
+                    </div>
+
+
+                    <!-- Progress note -->
+
+                    {% if update.progress_note %}
+
+                      <div class="progress-bar-container">
+    <progress
+        class="work-progress-bar"
+        value="{{ update.progress }}"
+        max="100">
+        {{ update.progress }}%
+    </progress>
+</div>  
+
+                    {% endif %}
+
+
+                    <!-- Revised completion date -->
+
+                    {% if update.revised_completion_date %}
+
+                        <div class="progress-detail-item">
+
+                            <h4>
+                                <i class="fa-solid fa-calendar-days"></i>
+                                Revised Completion Date
+                            </h4>
+
+                            <p>
+                                {{ update.revised_completion_date|date:"d M Y" }}
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- Delay reason -->
+
+                    {% if update.delay_reason %}
+
+                        <div class="progress-delay">
+
+                            <h4>
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                Delay Reason
+                            </h4>
+
+                            <p>
+                                {{ update.delay_reason|linebreaksbr }}
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- Progress photo -->
+
+                    {% if update.progress_photo %}
+
+                        <div class="progress-media">
+
+                            <h4>
+                                <i class="fa-solid fa-image"></i>
+                                Progress Photo
+                            </h4>
+
+                            <a href="{{ update.progress_photo.url }}"
+                               target="_blank">
+
+                                <img
+                                    src="{{ update.progress_photo.url }}"
+                                    alt="Work progress photo">
+
+                            </a>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- Progress video -->
+
+                    {% if update.progress_video %}
+
+                        <div class="progress-media">
+
+                            <h4>
+                                <i class="fa-solid fa-video"></i>
+                                Progress Video
+                            </h4>
+
+                            <video controls preload="metadata">
+
+                                <source
+                                    src="{{ update.progress_video.url }}">
+
+                                Your browser does not support video playback.
+
+                            </video>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="no-progress-updates">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            <h3>No Progress Updates Available</h3>
+
+            <p>
+                No progress updates have been recorded for this completed order.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+            <!-- COMPLETED MESSAGE -->
+
+            <div class="completed-message">
+                <i class="fa-solid fa-circle-check"></i>
+                This order has been completed by you.
+            </div>
+
+
+            <!-- PAGE ACTIONS -->
+
+            <div class="details-actions">
+
+                <a href="{% url 'completed_orders' %}"
+                   class="back-btn">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Completed Orders
+
+                </a>
+
+                <button type="button"
+                        class="print-btn"
+                        id="printOrderBtn">
+
+                    <i class="fa-solid fa-print"></i>
+                    Print Details
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<script src="{% static 'js/worker_completed_details.js' %}"></script>
+
+</body>
+</html>

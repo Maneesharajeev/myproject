@@ -1,0 +1,1137 @@
+
+/* =====================================================
+   FABROSES - WORKER COMPLETED ORDER DETAILS
+   WHITE + PURPLE THEME
+===================================================== */
+
+
+/* =====================================================
+   RESET
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    background: #f7f5fc;
+    color: #29243a;
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    font-family: inherit;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.details-header {
+    width: 100%;
+    min-height: 78px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 6%;
+    border-bottom: 1px solid #e9e2f5;
+    box-shadow: 0 3px 15px rgba(75, 35, 130, 0.05);
+    gap: 20px;
+}
+
+.brand {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #6f42c1;
+    line-height: 1.2;
+}
+
+.brand small {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #8b7aa8;
+    margin-top: 5px;
+}
+
+
+/* =====================================================
+   BACK BUTTON
+===================================================== */
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 18px;
+    background: #f3edff;
+    color: #6f42c1;
+    border: 1px solid #e5d8ff;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+.back-btn:hover {
+    background: #6f42c1;
+    color: #ffffff;
+    border-color: #6f42c1;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(111, 66, 193, 0.18);
+}
+
+
+/* =====================================================
+   MAIN CONTAINER
+===================================================== */
+
+.details-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 35px auto;
+    padding: 0 25px 40px;
+}
+
+
+/* =====================================================
+   PAGE HEADING
+===================================================== */
+
+.page-heading {
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    font-size: 30px;
+    font-weight: 750;
+    color: #35234f;
+    margin-bottom: 7px;
+}
+
+.page-heading p {
+    color: #81758f;
+    font-size: 15px;
+}
+
+
+/* =====================================================
+   DETAILS CARD
+===================================================== */
+
+.details-card {
+    background: #ffffff;
+    border: 1px solid #e9e1f5;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(77, 42, 125, 0.07);
+}
+
+
+/* =====================================================
+   DETAILS CARD HEADER
+===================================================== */
+
+.details-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 23px 30px;
+    background: linear-gradient(
+        135deg,
+        #ffffff 0%,
+        #faf7ff 100%
+    );
+    border-bottom: 1px solid #eee7f8;
+}
+
+.order-id {
+    font-size: 21px;
+    font-weight: 750;
+    color: #5f2eb5;
+}
+
+
+/* =====================================================
+   STATUS BADGE
+===================================================== */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    background: #f0eaff;
+    color: #6536b5;
+    border: 1px solid #dfd0ff;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-badge i {
+    color: #7b4bd1;
+    font-size: 15px;
+}
+
+
+/* =====================================================
+   DETAILS CARD BODY
+===================================================== */
+
+.details-card-body {
+    padding: 30px;
+}
+
+
+/* =====================================================
+   SECTION TITLES
+===================================================== */
+
+.section-title {
+    font-size: 19px;
+    font-weight: 750;
+    color: #4c2b7e;
+    margin-bottom: 22px;
+    padding-left: 13px;
+    border-left: 4px solid #7b2ff7;
+    line-height: 1.4;
+}
+
+
+/* =====================================================
+   DETAILS GRID
+===================================================== */
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+
+/* =====================================================
+   DETAIL ITEM
+===================================================== */
+
+.detail-item {
+    min-width: 0;
+    padding: 17px 18px;
+    background: #fcfbff;
+    border: 1px solid #eee8f8;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+.detail-item:hover {
+    border-color: #d8c5ff;
+    background: #faf7ff;
+}
+
+.detail-item label {
+    display: block;
+    color: #887b9c;
+    font-size: 12px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 7px;
+}
+
+.detail-item strong {
+    display: block;
+    color: #302542;
+    font-size: 14px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+
+/* =====================================================
+   FULL WIDTH DETAIL
+===================================================== */
+
+.detail-item.full-width {
+    width: 100%;
+}
+
+
+/* =====================================================
+   SECTION DIVIDER
+===================================================== */
+
+.section-divider {
+    border: none;
+    height: 1px;
+    background: #eee7f7;
+    margin: 30px 0;
+}
+
+
+/* =====================================================
+   IMAGE SECTION
+===================================================== */
+
+.image-section {
+    margin-top: 25px;
+}
+
+.image-section .section-title {
+    margin-bottom: 18px;
+}
+
+.image-section img {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    max-height: 450px;
+    object-fit: contain;
+    object-position: center;
+    background: #faf8ff;
+    border: 1px solid #e6dcf5;
+    border-radius: 12px;
+    padding: 10px;
+}
+
+
+/* =====================================================
+   COMPLETED MESSAGE
+===================================================== */
+
+.completed-message {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 35px;
+    padding: 18px 22px;
+    background: #f3edff;
+    border: 1px solid #e2d4ff;
+    border-radius: 12px;
+    color: #6032ad;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.completed-message i {
+    font-size: 22px;
+    color: #7b2ff7;
+}
+
+
+/* =====================================================
+   PAGE ACTIONS
+===================================================== */
+
+.details-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 1px solid #eee7f7;
+}
+
+
+/* =====================================================
+   PRINT BUTTON
+===================================================== */
+
+.print-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 22px;
+    background: linear-gradient(
+        135deg,
+        #7b2ff7,
+        #5f1dcc
+    );
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.print-btn:hover {
+    background: linear-gradient(
+        135deg,
+        #6925d8,
+        #4d16b3
+    );
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(111, 66, 193, 0.25);
+}
+
+
+/* =====================================================
+   PROGRESS HISTORY - IF ADDED TO THIS PAGE
+===================================================== */
+
+.progress-history-section {
+    margin-top: 30px;
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #e9e1f5;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(77, 42, 125, 0.06);
+}
+
+.progress-history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.progress-history-header h2 {
+    font-size: 21px;
+    color: #4c2b7e;
+    margin-bottom: 6px;
+}
+
+.progress-history-header p {
+    color: #887b9c;
+    font-size: 14px;
+}
+
+.progress-update-count {
+    padding: 8px 14px;
+    background: #f3edff;
+    color: #6f42c1;
+    border: 1px solid #e5d8ff;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.progress-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.progress-history-card {
+    padding: 22px;
+    background: #fcfbff;
+    border: 1px solid #eee7f7;
+    border-radius: 13px;
+}
+
+.progress-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.progress-stage {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.progress-stage-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0e8ff;
+    color: #6f42c1;
+    border-radius: 50%;
+    font-size: 18px;
+}
+
+.progress-stage h3 {
+    font-size: 16px;
+    color: #35234f;
+    margin-bottom: 4px;
+}
+
+.progress-stage p {
+    font-size: 13px;
+    color: #887b9c;
+}
+
+.progress-percentage {
+    color: #6f42c1;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.progress-bar-container {
+    width: 100%;
+    height: 10px;
+    background: #eae2f7;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 22px;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        #9b65f5,
+        #6f42c1
+    );
+    border-radius: 20px;
+}
+
+.progress-detail-item {
+    margin-top: 18px;
+}
+
+.progress-detail-item h4,
+.progress-delay h4,
+.progress-media h4 {
+    font-size: 14px;
+    color: #5c477a;
+    margin-bottom: 9px;
+}
+
+.progress-detail-item h4 i,
+.progress-media h4 i {
+    color: #7b2ff7;
+    margin-right: 7px;
+}
+
+.progress-detail-item p {
+    color: #655777;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.progress-delay {
+    margin-top: 18px;
+    padding: 15px;
+    background: #fff8f0;
+    border-left: 4px solid #f59e0b;
+    border-radius: 8px;
+}
+
+.progress-delay h4 {
+    color: #b45309;
+}
+
+.progress-delay h4 i {
+    color: #d97706;
+    margin-right: 7px;
+}
+
+.progress-delay p {
+    color: #92400e;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.progress-media {
+    margin-top: 22px;
+}
+
+.progress-media img {
+    display: block;
+    width: 100%;
+    max-width: 350px;
+    max-height: 300px;
+    object-fit: contain;
+    background: #faf8ff;
+    border: 1px solid #e6dcf5;
+    border-radius: 10px;
+    padding: 8px;
+}
+
+.progress-media video {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    max-height: 350px;
+    border-radius: 10px;
+    background: #000000;
+}
+
+.no-progress-updates {
+    text-align: center;
+    padding: 40px 20px;
+    background: #fcfbff;
+    border: 1px dashed #d9c9f3;
+    border-radius: 12px;
+    color: #887b9c;
+}
+
+.no-progress-updates > i {
+    font-size: 32px;
+    color: #7b2ff7;
+    margin-bottom: 12px;
+}
+
+.no-progress-updates h3 {
+    color: #4c2b7e;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+
+/* =====================================================
+   RESPONSIVE - TABLET
+===================================================== */
+
+@media (max-width: 992px) {
+
+    .details-container {
+        max-width: 900px;
+    }
+
+    .details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .details-card-body {
+        padding: 25px;
+    }
+
+}
+
+
+/* =====================================================
+   RESPONSIVE - MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+    .details-header {
+        padding: 15px 20px;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .brand {
+        font-size: 21px;
+    }
+
+    .details-container {
+        margin: 25px auto;
+        padding: 0 15px 30px;
+    }
+
+    .page-heading h1 {
+        font-size: 24px;
+    }
+
+    .page-heading p {
+        font-size: 14px;
+    }
+
+    .details-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .order-id {
+        font-size: 19px;
+    }
+
+    .details-card-body {
+        padding: 20px;
+    }
+
+    .section-title {
+        font-size: 17px;
+        margin-bottom: 18px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .detail-item {
+        padding: 15px;
+    }
+
+    .section-divider {
+        margin: 25px 0;
+    }
+
+    .completed-message {
+        align-items: flex-start;
+        padding: 16px;
+        font-size: 14px;
+    }
+
+    .details-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .details-actions .back-btn,
+    .details-actions .print-btn {
+        width: 100%;
+    }
+
+    .progress-history-section {
+        padding: 20px;
+    }
+
+    .progress-history-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .progress-history-card {
+        padding: 16px;
+    }
+
+    .progress-card-header {
+        align-items: flex-start;
+    }
+
+    .progress-percentage {
+        font-size: 19px;
+    }
+
+}
+
+
+/* =====================================================
+   PRINT STYLES
+===================================================== */
+
+@media print {
+
+    body {
+        background: #ffffff;
+        color: #000000;
+    }
+
+    .details-header {
+        box-shadow: none;
+        border-bottom: 1px solid #cccccc;
+        padding: 10px 0;
+    }
+
+    .details-container {
+        max-width: 100%;
+        margin: 15px 0;
+        padding: 0;
+    }
+
+    .details-card {
+        border: 1px solid #cccccc;
+        box-shadow: none;
+        border-radius: 0;
+    }
+
+    .details-card-header {
+        background: #ffffff;
+    }
+
+    .details-card-body {
+        padding: 20px;
+    }
+
+    .detail-item {
+        background: #ffffff;
+        border: 1px solid #dddddd;
+        break-inside: avoid;
+    }
+
+    .details-actions,
+    .back-btn,
+    .print-btn {
+        display: none !important;
+    }
+
+    .completed-message {
+        background: #ffffff;
+        border: 1px solid #cccccc;
+        color: #000000;
+    }
+
+    .progress-history-card {
+        break-inside: avoid;
+        background: #ffffff;
+        border: 1px solid #cccccc;
+    }
+
+    .image-section img,
+    .progress-media img {
+        max-height: 300px;
+    }
+
+}
+
+/* =====================================================
+   WORK PROGRESS SECTION
+===================================================== */
+
+.progress-history-section {
+    background: #ffffff;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 4px 15px rgba(31, 41, 55, 0.05);
+}
+
+.progress-history-section h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #4c1d95;
+    margin-bottom: 8px;
+}
+
+.progress-history-section .section-subtitle {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+
+/* =====================================================
+   PROGRESS UPDATE LIST
+===================================================== */
+
+.progress-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.progress-history-card {
+    background: #faf9ff;
+    border: 1px solid #e9e2ff;
+    border-left: 5px solid #7c3aed;
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.3s ease;
+}
+
+.progress-history-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(124, 58, 237, 0.08);
+}
+
+
+/* =====================================================
+   PROGRESS CARD HEADER
+===================================================== */
+
+.progress-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.progress-stage {
+    font-size: 17px;
+    font-weight: 700;
+    color: #5b21b6;
+    margin-bottom: 6px;
+}
+
+.progress-update-date {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.progress-percentage {
+    background: #ede9fe;
+    color: #6d28d9;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   PROGRESS BAR
+===================================================== */
+
+.progress-bar-container {
+    width: 100%;
+    height: 10px;
+    background: #e5e7eb;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0 20px;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #8b5cf6, #6d28d9);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+
+/* =====================================================
+   PROGRESS NOTES
+===================================================== */
+
+.progress-note-box {
+    background: #ffffff;
+    border: 1px solid #ede9fe;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.progress-note-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #6d28d9;
+    margin-bottom: 7px;
+}
+
+.progress-note {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #374151;
+    overflow-wrap: anywhere;
+}
+
+
+/* =====================================================
+   REVISED COMPLETION DATE
+===================================================== */
+
+.progress-revised-date {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f5f3ff;
+    color: #5b21b6;
+    padding: 12px 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.progress-revised-date i {
+    font-size: 16px;
+}
+
+
+/* =====================================================
+   DELAY INFORMATION
+===================================================== */
+
+.progress-delay {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-left: 4px solid #f97316;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.progress-delay h4 {
+    color: #c2410c;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.progress-delay p {
+    color: #9a3412;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+
+/* =====================================================
+   PROGRESS PHOTO AND VIDEO
+===================================================== */
+
+.progress-media {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 18px;
+}
+
+.progress-media-item {
+    width: 180px;
+    max-width: 100%;
+}
+
+.progress-media-item img,
+.progress-media-item video {
+    display: block;
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #f3f4f6;
+}
+
+.progress-media-label {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 7px;
+}
+
+
+/* =====================================================
+   NO PROGRESS UPDATES
+===================================================== */
+
+.no-progress-updates {
+    text-align: center;
+    padding: 35px 20px;
+    background: #faf9ff;
+    border: 1px dashed #c4b5fd;
+    border-radius: 12px;
+}
+
+.no-progress-updates i {
+    font-size: 35px;
+    color: #a78bfa;
+    margin-bottom: 12px;
+}
+
+.no-progress-updates h3 {
+    font-size: 17px;
+    color: #5b21b6;
+    margin-bottom: 8px;
+}
+
+.no-progress-updates p {
+    font-size: 14px;
+    color: #64748b;
+}
+
+
+/* =====================================================
+   RESPONSIVE DESIGN
+===================================================== */
+
+@media (max-width: 768px) {
+    .progress-history-section {
+        padding: 18px;
+    }
+
+    .progress-history-section h2 {
+        font-size: 20px;
+    }
+
+    .progress-history-card {
+        padding: 16px;
+    }
+
+    .progress-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .progress-percentage {
+        align-self: flex-start;
+    }
+
+    .progress-media-item {
+        width: 100%;
+    }
+
+    .progress-media-item img,
+    .progress-media-item video {
+        height: 200px;
+    }
+}
+
+@media (max-width: 480px) {
+    .progress-history-section {
+        padding: 14px;
+        border-radius: 12px;
+    }
+
+    .progress-history-card {
+        padding: 13px;
+    }
+
+    .progress-stage {
+        font-size: 15px;
+    }
+
+    .progress-note,
+    .progress-delay p {
+        font-size: 13px;
+    }
+}
+
+/* =====================================================
+   WORK PROGRESS BAR
+===================================================== */
+
+.progress-bar-container {
+    width: 100%;
+    height: 12px;
+    background: #e5e7eb;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0 20px;
+}
+
+/* Native progress element */
+
+.work-progress-bar {
+    display: block;
+    width: 100%;
+    height: 12px;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    appearance: none;
+    -webkit-appearance: none;
+    background: #e5e7eb;
+}
+
+/* Chrome, Edge and Safari */
+
+.work-progress-bar::-webkit-progress-bar {
+    background: #e5e7eb;
+    border-radius: 20px;
+}
+
+.work-progress-bar::-webkit-progress-value {
+    background: linear-gradient(90deg, #8b5cf6, #6d28d9);
+    border-radius: 20px;
+}
+
+/* Firefox */
+
+.work-progress-bar::-moz-progress-bar {
+    background: linear-gradient(90deg, #8b5cf6, #6d28d9);
+    border-radius: 20px;
+}

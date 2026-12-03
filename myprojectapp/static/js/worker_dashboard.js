@@ -2,11 +2,6 @@
    WORKER DASHBOARD JAVASCRIPT
 ========================================================= */
 
-
-/* =========================================================
-   DOM READY
-========================================================= */
-
 document.addEventListener("DOMContentLoaded", function () {
 
     /* =====================================================
@@ -16,14 +11,182 @@ document.addEventListener("DOMContentLoaded", function () {
     const todayDate = document.getElementById("todayDate");
 
     if (todayDate) {
-
-        const today = new Date();
-
-        todayDate.textContent = today.toLocaleDateString("en-GB", {
+        todayDate.textContent = new Date().toLocaleDateString("en-GB", {
             day: "2-digit",
             month: "short",
             year: "numeric"
         });
+    }
+
+
+    /* =====================================================
+       SIDEBAR TOGGLE - SINGLE EVENT HANDLER
+    ===================================================== */
+
+    const workerLayout = document.getElementById("workerLayout");
+    const sidebar = document.getElementById("workerSidebar");
+    const sidebarToggle = document.getElementById("sidebarToggle");
+
+    const sidebarLinks = document.querySelectorAll(
+        ".sidebar-link, .nav-link"
+    );
+
+    const mobileScreen = window.matchMedia("(max-width: 768px)");
+
+    function updateSidebarButton() {
+
+        if (!workerLayout || !sidebarToggle) return;
+
+        const isOpen = mobileScreen.matches
+            ? workerLayout.classList.contains("sidebar-open")
+            : !workerLayout.classList.contains("sidebar-collapsed");
+
+        sidebarToggle.setAttribute(
+            "aria-expanded",
+            isOpen ? "true" : "false"
+        );
+
+        const icon = sidebarToggle.querySelector("i");
+
+        if (icon) {
+            icon.className = isOpen
+                ? "fa-solid fa-xmark"
+                : "fa-solid fa-bars";
+        }
+    }
+
+
+    function openSidebar() {
+
+        if (!workerLayout) return;
+
+        if (mobileScreen.matches) {
+            workerLayout.classList.add("sidebar-open");
+        } else {
+            workerLayout.classList.remove("sidebar-collapsed");
+        }
+
+        updateSidebarButton();
+    }
+
+
+    function closeSidebar() {
+
+        if (!workerLayout) return;
+
+        workerLayout.classList.remove("sidebar-open");
+
+        if (!mobileScreen.matches) {
+            workerLayout.classList.add("sidebar-collapsed");
+        }
+
+        updateSidebarButton();
+    }
+
+
+    function toggleSidebar() {
+
+        if (!workerLayout) return;
+
+        if (mobileScreen.matches) {
+
+            workerLayout.classList.toggle("sidebar-open");
+
+        } else {
+
+            workerLayout.classList.toggle("sidebar-collapsed");
+
+        }
+
+        updateSidebarButton();
+    }
+
+
+    if (workerLayout && sidebar && sidebarToggle) {
+
+        /* Initial state */
+        workerLayout.classList.remove("sidebar-open");
+        workerLayout.classList.remove("sidebar-collapsed");
+
+        updateSidebarButton();
+
+
+        /* Hamburger button - only one click handler */
+        sidebarToggle.addEventListener("click", function (event) {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            toggleSidebar();
+
+        });
+
+
+        /* Close sidebar when clicking outside on mobile */
+        document.addEventListener("click", function (event) {
+
+            if (!mobileScreen.matches) return;
+
+            const clickedSidebar = sidebar.contains(event.target);
+            const clickedToggle = sidebarToggle.contains(event.target);
+
+            if (
+                workerLayout.classList.contains("sidebar-open") &&
+                !clickedSidebar &&
+                !clickedToggle
+            ) {
+                closeSidebar();
+            }
+
+        });
+
+
+        /* Close sidebar after clicking a navigation link */
+        sidebarLinks.forEach(function (link) {
+
+            link.addEventListener("click", function () {
+
+                if (mobileScreen.matches) {
+                    workerLayout.classList.remove("sidebar-open");
+                    updateSidebarButton();
+                }
+
+            });
+
+        });
+
+
+        /* Close sidebar with Escape key */
+        document.addEventListener("keydown", function (event) {
+
+            if (event.key === "Escape") {
+
+                if (mobileScreen.matches) {
+                    workerLayout.classList.remove("sidebar-open");
+                } else {
+                    workerLayout.classList.add("sidebar-collapsed");
+                }
+
+                updateSidebarButton();
+            }
+
+        });
+
+
+        /* Reset sidebar when screen size changes */
+        function handleScreenResize() {
+
+            workerLayout.classList.remove("sidebar-open");
+            workerLayout.classList.remove("sidebar-collapsed");
+
+            updateSidebarButton();
+        }
+
+        if (mobileScreen.addEventListener) {
+            mobileScreen.addEventListener("change", handleScreenResize);
+        } else {
+            mobileScreen.addListener(handleScreenResize);
+        }
 
     }
 
@@ -32,13 +195,11 @@ document.addEventListener("DOMContentLoaded", function () {
        NAVIGATION ACTIVE STATE
     ===================================================== */
 
-    const navLinks = document.querySelectorAll(".nav-link");
-
-    navLinks.forEach(function (link) {
+    sidebarLinks.forEach(function (link) {
 
         link.addEventListener("click", function () {
 
-            navLinks.forEach(function (item) {
+            sidebarLinks.forEach(function (item) {
                 item.classList.remove("active");
             });
 
@@ -50,51 +211,56 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =====================================================
+       ACTIVE LINK BASED ON CURRENT URL
+    ===================================================== */
+
+    const currentPath = window.location.pathname.replace(/\/$/, "");
+
+    sidebarLinks.forEach(function (link) {
+
+        const linkPath = new URL(
+            link.href,
+            window.location.origin
+        ).pathname.replace(/\/$/, "");
+
+        if (
+            linkPath === currentPath &&
+            link.getAttribute("href") !== "#profile"
+        ) {
+
+            sidebarLinks.forEach(function (item) {
+                item.classList.remove("active");
+            });
+
+            link.classList.add("active");
+        }
+
+    });
+
+
+    /* =====================================================
        CURRENT WORK PROGRESS BAR
     ===================================================== */
 
-    const progressBars =
-        document.querySelectorAll(".progress-fill");
+    const progressBars = document.querySelectorAll(".progress-fill");
 
     progressBars.forEach(function (bar) {
 
-        let progress =
-            parseInt(
-                bar.getAttribute("data-progress"),
-                10
-            );
-
-        /* ---------------------------------------------
-           DEFAULT
-        --------------------------------------------- */
+        let progress = parseInt(
+            bar.getAttribute("data-progress"),
+            10
+        );
 
         if (isNaN(progress)) {
             progress = 0;
         }
 
-
-        /* ---------------------------------------------
-           LIMIT BETWEEN 0 AND 100
-        --------------------------------------------- */
-
         progress = Math.max(0, Math.min(100, progress));
-
-
-        /* ---------------------------------------------
-           START FROM ZERO
-        --------------------------------------------- */
 
         bar.style.width = "0%";
 
-
-        /* ---------------------------------------------
-           ANIMATE TO CURRENT PROGRESS
-        --------------------------------------------- */
-
         setTimeout(function () {
-
             bar.style.width = progress + "%";
-
         }, 200);
 
     });
@@ -112,17 +278,9 @@ function acceptWork(orderId) {
         "Do you want to accept work for " + orderId + "?"
     );
 
-    if (!confirmed) {
-        return;
-    }
+    if (!confirmed) return;
 
-    /*
-       Change this URL if your Django URL is different.
-    */
-
-    window.location.href =
-        "/accept_work/" + orderId + "/";
-
+    window.location.href = "/accept_work/" + orderId + "/";
 }
 
 
@@ -140,12 +298,7 @@ function reportIssue(orderId) {
         return;
     }
 
-    /*
-       You can connect this to Django later.
-    */
-
     alert("Issue reported successfully.");
-
 }
 
 
@@ -162,126 +315,47 @@ let selectedWorkId = null;
 
 function openProgressModal(workId, currentProgress = 0) {
 
-    console.log(
-        "Opening progress modal for work:",
-        workId
-    );
-
     selectedWorkId = workId;
 
+    const modal = document.getElementById("progressModal");
+    const form = document.getElementById("progressForm");
 
-    /* ---------------------------------------------
-       GET MODAL
-    --------------------------------------------- */
-
-    const modal =
-        document.getElementById("progressModal");
-
-    if (!modal) {
-
-        console.error(
-            "progressModal not found"
-        );
-
+    if (!modal || !form) {
+        console.error("Progress modal or form not found.");
         return;
     }
-
-
-    /* ---------------------------------------------
-       GET FORM
-    --------------------------------------------- */
-
-    const form =
-        document.getElementById("progressForm");
-
-    if (!form) {
-
-        console.error(
-            "progressForm not found"
-        );
-
-        return;
-    }
-
-
-    /* ---------------------------------------------
-       RESET FORM
-    --------------------------------------------- */
 
     form.reset();
 
-
-    /* ---------------------------------------------
-       DISPLAY WORK ID
-    --------------------------------------------- */
-
-    const modalOrder =
-        document.getElementById("modalOrder");
+    const modalOrder = document.getElementById("modalOrder");
 
     if (modalOrder) {
-
-        modalOrder.innerText =
-            "Order: " + workId;
-
+        modalOrder.innerText = "Order: " + workId;
     }
 
+    const progressRange = document.getElementById("progressRange");
+    const progressValue = document.getElementById("progressValue");
 
-    /* ---------------------------------------------
-       PROGRESS RANGE
-    --------------------------------------------- */
-
-    const progressRange =
-        document.getElementById("progressRange");
-
-    const progressValue =
-        document.getElementById("progressValue");
-
-
-    let progress =
-        parseInt(currentProgress, 10);
-
+    let progress = parseInt(currentProgress, 10);
 
     if (isNaN(progress)) {
         progress = 0;
     }
 
-
-    progress =
-        Math.max(0, Math.min(100, progress));
-
+    progress = Math.max(0, Math.min(100, progress));
 
     if (progressRange) {
-
         progressRange.value = progress;
-
     }
-
 
     if (progressValue) {
-
-        progressValue.innerText =
-            progress + "%";
-
+        progressValue.innerText = progress + "%";
     }
 
-
-    /* ---------------------------------------------
-       SET FORM ACTION
-    --------------------------------------------- */
-
-    form.action =
-        "/update_progress/" + workId + "/";
-
-
+    form.action = "/update_progress/" + workId + "/";
     form.method = "POST";
 
-
-    /* ---------------------------------------------
-       SHOW MODAL
-    --------------------------------------------- */
-
     modal.classList.add("active");
-
 }
 
 
@@ -291,17 +365,13 @@ function openProgressModal(workId, currentProgress = 0) {
 
 function closeProgressModal() {
 
-    const modal =
-        document.getElementById("progressModal");
+    const modal = document.getElementById("progressModal");
 
     if (modal) {
-
         modal.classList.remove("active");
-
     }
 
     selectedWorkId = null;
-
 }
 
 
@@ -311,21 +381,12 @@ function closeProgressModal() {
 
 function updateProgressValue() {
 
-    const progressRange =
-        document.getElementById("progressRange");
+    const progressRange = document.getElementById("progressRange");
+    const progressValue = document.getElementById("progressValue");
 
-    const progressValue =
-        document.getElementById("progressValue");
+    if (!progressRange || !progressValue) return;
 
-
-    if (!progressRange || !progressValue) {
-        return;
-    }
-
-
-    progressValue.innerText =
-        progressRange.value + "%";
-
+    progressValue.innerText = progressRange.value + "%";
 }
 
 
@@ -337,56 +398,22 @@ function saveProgress(event) {
 
     event.preventDefault();
 
-
-    /* ---------------------------------------------
-       CHECK WORK ID
-    --------------------------------------------- */
-
     if (!selectedWorkId) {
-
         alert("Work ID is missing.");
-
         return;
-
     }
 
-
-    /* ---------------------------------------------
-       GET FORM
-    --------------------------------------------- */
-
-    const form =
-        document.getElementById("progressForm");
-
+    const form = document.getElementById("progressForm");
 
     if (!form) {
-
         alert("Progress form not found.");
-
         return;
-
     }
 
-
-    /* ---------------------------------------------
-       SET DJANGO URL
-    --------------------------------------------- */
-
-    form.action =
-        "/update_progress/" +
-        selectedWorkId +
-        "/";
-
-
+    form.action = "/update_progress/" + selectedWorkId + "/";
     form.method = "POST";
 
-
-    /* ---------------------------------------------
-       SUBMIT FORM
-    --------------------------------------------- */
-
     form.submit();
-
 }
 
 
@@ -394,42 +421,25 @@ function saveProgress(event) {
    CLOSE MODAL WHEN CLICKING OUTSIDE
 ========================================================= */
 
-document.addEventListener(
-    "click",
-    function (event) {
+document.addEventListener("click", function (event) {
 
-        const modal =
-            document.getElementById("progressModal");
+    const modal = document.getElementById("progressModal");
 
-
-        if (!modal) {
-            return;
-        }
-
-
-        if (event.target === modal) {
-
-            closeProgressModal();
-
-        }
-
+    if (modal && event.target === modal) {
+        closeProgressModal();
     }
-);
+
+});
 
 
 /* =========================================================
-   CLOSE MODAL WITH ESC KEY
+   CLOSE MODAL WITH ESCAPE
 ========================================================= */
 
-document.addEventListener(
-    "keydown",
-    function (event) {
+document.addEventListener("keydown", function (event) {
 
-        if (event.key === "Escape") {
-
-            closeProgressModal();
-
-        }
-
+    if (event.key === "Escape") {
+        closeProgressModal();
     }
-);
+
+});

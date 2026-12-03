@@ -1,0 +1,390 @@
+
+/* =====================================================
+   RESET
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7fb;
+    color: #1e293b;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.details-header {
+    background: #ffffff;
+    padding: 20px 5%;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.brand {
+    color: #6d28d9;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.brand small {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 4px;
+    color: #64748b;
+}
+
+
+/* =====================================================
+   BUTTONS
+===================================================== */
+
+.back-btn,
+.print-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 11px 16px;
+
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    text-decoration: none;
+
+    transition: 0.2s ease;
+}
+
+.back-btn {
+    color: #6d28d9;
+    border: 1px solid #ddd6fe;
+    background: #ffffff;
+}
+
+.back-btn:hover {
+    background: #f3e8ff;
+}
+
+.print-btn {
+    color: #ffffff;
+    background: #6d28d9;
+    border: 1px solid #6d28d9;
+}
+
+.print-btn:hover {
+    background: #5b21b6;
+}
+
+
+/* =====================================================
+   MAIN CONTAINER
+===================================================== */
+
+.details-container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px 45px;
+}
+
+
+/* =====================================================
+   PAGE HEADING
+===================================================== */
+
+.page-heading {
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+    color: #172033;
+}
+
+.page-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+
+/* =====================================================
+   DETAILS CARD
+===================================================== */
+
+.details-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 22px;
+
+    box-shadow: 0 6px 20px rgba(30, 41, 59, 0.04);
+}
+
+.details-card-header {
+    padding: 24px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+
+    border-bottom: 1px solid #edf0f5;
+}
+
+.order-id {
+    font-size: 24px;
+    font-weight: 800;
+    color: #5b21b6;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 9px 15px;
+
+    border-radius: 30px;
+
+    background: #f3e8ff;
+    color: #6d28d9;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.details-card-body {
+    padding: 28px;
+}
+
+
+/* =====================================================
+   SECTION TITLES
+===================================================== */
+
+.section-title {
+    font-size: 17px;
+    color: #5b21b6;
+    margin-bottom: 18px;
+}
+
+
+/* =====================================================
+   DETAILS GRID
+===================================================== */
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.detail-item {
+    padding: 16px;
+
+    background: #faf9ff;
+    border: 1px solid #eee9fa;
+    border-radius: 10px;
+
+    overflow-wrap: anywhere;
+}
+
+.detail-item label {
+    display: block;
+    font-size: 12px;
+    color: #7b8494;
+    margin-bottom: 8px;
+}
+
+.detail-item strong {
+    display: block;
+    font-size: 14px;
+    color: #1e293b;
+    line-height: 1.6;
+    font-weight: 600;
+}
+
+.full-width {
+    width: 100%;
+}
+
+
+/* =====================================================
+   DIVIDER
+===================================================== */
+
+.section-divider {
+    border: none;
+    border-top: 1px solid #edf0f5;
+    margin: 28px 0;
+}
+
+
+/* =====================================================
+   REFERENCE IMAGES
+===================================================== */
+
+.image-section {
+    margin-top: 20px;
+}
+
+.image-section img {
+    display: block;
+
+    max-width: 100%;
+    max-height: 400px;
+
+    object-fit: contain;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+
+    padding: 8px;
+    background: #ffffff;
+}
+
+
+/* =====================================================
+   COMPLETED MESSAGE
+===================================================== */
+
+.completed-message {
+    margin-top: 25px;
+    padding: 16px;
+
+    border-radius: 10px;
+
+    background: #f3e8ff;
+    color: #6d28d9;
+
+    font-weight: 600;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+
+/* =====================================================
+   PAGE ACTIONS
+===================================================== */
+
+.details-actions {
+    margin-top: 25px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 650px) {
+
+    .details-header {
+        padding: 16px 5%;
+    }
+
+    .details-container {
+        margin-top: 22px;
+        padding: 0 12px 30px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .details-card-body {
+        padding: 20px;
+    }
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .order-id {
+        font-size: 21px;
+    }
+
+    .details-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .details-actions .back-btn,
+    .details-actions .print-btn {
+        width: 100%;
+    }
+}
+
+
+/* =====================================================
+   PRINT STYLES
+===================================================== */
+
+@media print {
+
+    body {
+        background: #ffffff;
+    }
+
+    .details-header {
+        border-bottom: 1px solid #cccccc;
+    }
+
+    .details-header .back-btn,
+    .details-actions {
+        display: none !important;
+    }
+
+    .details-container {
+        max-width: 100%;
+        margin: 15px auto;
+        padding: 0;
+    }
+
+    .details-card {
+        box-shadow: none;
+        border: 1px solid #cccccc;
+    }
+
+    .details-card-header,
+    .details-card-body {
+        padding: 18px;
+    }
+
+    .details-grid {
+        break-inside: avoid;
+    }
+
+    .detail-item {
+        background: #ffffff;
+        border: 1px solid #dddddd;
+    }
+
+    .image-section img {
+        max-height: 300px;
+    }
+}

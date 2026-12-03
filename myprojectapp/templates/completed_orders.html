@@ -251,14 +251,18 @@
 
             <div class="card-actions">
 
-                <button
-                    type="button"
-                    class="details-btn"
-                    onclick="viewDetails('{{ item.id }}')"
-                >
-                    <i class="fa-solid fa-eye"></i>
-                    View Details
-                </button>
+                <form method="get">
+
+        <button
+            type="submit"
+            class="details-btn"
+            formaction="{% url 'worker_completed_details' item.id %}"
+        >
+            <i class="fa-solid fa-eye"></i>
+            View Details
+        </button>
+
+    </form>
 
 
                 <button

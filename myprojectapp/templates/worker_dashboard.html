@@ -26,131 +26,124 @@
 
 <body>
 
-<div class="worker-layout">
+    <div class="worker-layout" id="workerLayout">
 
-    <!-- =====================================================
-         TOP HEADER
-    ====================================================== -->
+<!-- TOP HEADER -->
+<header class="top-header">
 
-    <header class="top-header">
+    <!-- BRAND -->
+    <div class="brand-section">
 
-        <!-- BRAND -->
+       <button
+    type="button"
+    class="sidebar-toggle"
+    id="sidebarToggle"
+    aria-label="Toggle sidebar"
+    aria-expanded="true">
 
-        <div class="brand-section">
+    <i class="fa-solid fa-xmark"></i>
 
-            <div class="brand-icon">
-                <i class="fa-solid fa-scissors"></i>
-            </div>
+</button>
 
-            <div>
-                <h2>FABROSES</h2>
-                <span>WORKER PORTAL</span>
-            </div>
-
+        <div class="brand-icon">
+            <i class="fa-solid fa-scissors"></i>
         </div>
 
-
-        <!-- LOGGED WORKER -->
-
-        <div class="worker-profile">
-
-            <div class="profile-avatar">
-                {{ worker.name|slice:":2"|upper }}
-            </div>
-
-            <div class="profile-info">
-
-                <strong>
-                    {{ worker.name }}
-                </strong>
-
-                <span>
-                    {{ worker.personal_id }}
-                </span>
-
-            </div>
-
-            <a href="{% url 'home' %}"
-               class="logout-btn">
-
-                <i class="fa-solid fa-right-from-bracket"></i>
-
-                Logout
-
-            </a>
-
+        <div>
+            <h2>FABROSES</h2>
+            <span>WORKER PORTAL</span>
         </div>
 
-    </header>
+    </div>
+
+    <!-- LOGGED WORKER -->
+    <div class="worker-profile">
+
+        <div class="profile-avatar">
+            {{ worker.name|slice:":2"|upper }}
+        </div>
+
+        <div class="profile-info">
+            <strong>{{ worker.name }}</strong>
+            <span>{{ worker.personal_id }}</span>
+        </div>
+
+        <a href="{% url 'home' %}" class="logout-btn">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </a>
+
+    </div>
+
+</header>
 
 
-    <!-- =====================================================
-         NAVIGATION
-    ====================================================== -->
+<!-- SIDEBAR -->
+<aside class="worker-sidebar" id="workerSidebar">
 
-    <nav class="main-nav">
+    <div class="sidebar-heading">
+        WORKSPACE
+    </div>
+
+    <nav class="sidebar-nav">
 
         <a href="{% url 'worker_dashboard' %}"
-           class="nav-link active">
+           class="sidebar-link active">
 
             <i class="fa-solid fa-house"></i>
-
-            Dashboard
+            <span>Dashboard</span>
 
         </a>
-
 
         <a href="{% url 'my_orderss' %}"
-           class="nav-link">
+           class="sidebar-link">
 
             <i class="fa-solid fa-box"></i>
-
-            New Orders
+            <span>New Orders</span>
 
         </a>
-
 
         <a href="{% url 'work_in_progress' %}"
-           class="nav-link">
+           class="sidebar-link">
 
             <i class="fa-solid fa-chart-line"></i>
-
-            Progress
+            <span>Progress</span>
 
         </a>
 
-         <a href="{% url 'worker_notifications' %}"
-           class="nav-link">
+        <a href="{% url 'worker_notifications' %}"
+           class="sidebar-link">
 
-            <i class="fa-solid fa-chart-line"></i>
-
-            Notifications
+            <i class="fa-solid fa-bell"></i>
+            <span>Notifications</span>
 
         </a>
 
-
-        <a href="#completed"
-           class="nav-link">
+        <a href="{% url 'completed_orders' %}"
+           class="sidebar-link">
 
             <i class="fa-solid fa-circle-check"></i>
-
-            Completed
+            <span>Completed</span>
 
         </a>
 
-
         <a href="#profile"
-           class="nav-link">
+           class="sidebar-link">
 
             <i class="fa-solid fa-user"></i>
-
-            Profile
+            <span>Profile</span>
 
         </a>
 
     </nav>
 
+    <div class="sidebar-footer">
+        <i class="fa-solid fa-scissors"></i>
+        <span>Fabroses Worker Portal</span>
+    </div>
 
+</aside>
+    
     <!-- =====================================================
          MAIN CONTENT
     ====================================================== -->
@@ -1194,7 +1187,7 @@
 
 <script src="{% static 'js/worker_dashboard.js' %}"></script>
 
-
+ </div>
 </body>
 
 </html>
